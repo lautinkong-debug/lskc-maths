@@ -162,3 +162,13 @@ Not done: a physical iPad or phone.
   `docs/circle-calm-layout.md`).
 - Class results for the teacher (a challenge definition, or a results code).
 - Sound, and Chinese help for vocabulary.
+
+## Station 3 paper folding (added 26 Nov 2026)
+
+Discover now has five activities. The third (`kind: "folding"`) animates the owner's PGDE
+worksheet: six paper circles (Groups A, B, C), cut the sector, fold it, lay it on ∠APB, with
+a pause at the question. Code is in `path/folding/` (`model.ts` geometry and timeline,
+`stage.ts` canvas drawing, `FoldingTask.tsx` controls); wording is `circleFoldingCopy` in
+`copy.ts`. Next is always open, as for the other watch-only activities. Below 600 px wide the
+canvas view narrows and follows the moving paper, and the results table is left out.
+A student's saved place inside Station 3's Discover may move by one activity.

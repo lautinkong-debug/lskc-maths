@@ -1,3 +1,4 @@
+import type { CaptionId as CircleFoldingCaption } from "@/apps/circle-properties/path/folding/model";
 /**
  * Every string the site shows. Keep wording here so it stays consistent and
  * can be changed in one place. UI language is English - see CLAUDE.md.
@@ -4783,5 +4784,73 @@ export const circlePathCopy = {
       title: "Angles in a triangle",
       tip: "Two radii make an isosceles triangle. Its base angles are equal, and the three angles make 180°.",
     },
+  },
+} as const;
+
+/** The paper-folding animation in Station 3. `_…_` sets maths on the canvas. */
+export const circleFoldingCopy = {
+  title: "Paper folding: cut, fold, compare",
+  group: (g: string) => `Group ${g}`,
+  template: (g: string, n: number) => `Group ${g}, paper circle ${n}`,
+  shapeName: (g: "A" | "B" | "C", n: number) =>
+    `Group ${g} · ${{ A: "Concave", B: "Convex", C: "Crossed" }[g]} · ${n}`,
+  pictureLabel: "Paper folding animation",
+  worksheetStep: (n: number) => `Step ${n}`,
+  stagesLabel: "Folding stages",
+  stages: ["Observe", "Cut", "Fold", "Overlap", "Compare", "Record"],
+  actions: [
+    "Observe →",
+    "Cut it out →",
+    "Fold it →",
+    "Put it on ∠APB →",
+    "Compare →",
+    "Show the answer →",
+  ],
+  nextShape: "Next paper circle →",
+  back: "← Previous stage",
+  playAll: "▶ Play all",
+  pause: "❚❚ Pause",
+  again: "↺ Start again",
+  speed: "Speed",
+  speeds: ["Slow", "Normal", "Fast"],
+  captions: (id: CircleFoldingCaption, reflex: boolean) => {
+    const ref = reflex ? "reflex " : "";
+    const all: Record<CircleFoldingCaption, [number, string]> = {
+      look: [1, "Look at quadrilateral _OAPB_."],
+      lookCentre: [1, `This is ${ref}∠_AOB_, at the centre.`],
+      lookEdge: [1, "This is ∠_APB_, at the circumference."],
+      cutA: [2, "Cut along _OA_ …"],
+      cutB: [2, "… and along _OB_."],
+      lift: [2, "Take out sector _OAB_."],
+      tilt: [3, "Fold the sector in half."],
+      fold: [3, "Fold it so that _OA_ lands on _OB_."],
+      press: [3, "Press the crease."],
+      crease: [3, `The crease cuts ${ref}∠_AOB_ into two equal parts.`],
+      move: [3, "Keep it folded. Put _O_ on _P_."],
+      turn: [3, "Turn it until one side lies along _PB_."],
+      ask: [3, "Does the other side lie along _PA_? Think first."],
+      answer: [4, "Yes. The folded angle fits ∠_APB_ exactly."],
+    };
+    return { step: all[id][0], text: all[id][1] };
+  },
+  stage: {
+    centreAngle: "∠_AOB_",
+    reflexCentreAngle: "reflex ∠_AOB_",
+    edgeAngle: "∠_APB_",
+    half: "½ ∠_AOB_",
+    halfReflex: "½ reflex ∠_AOB_",
+    fits: "½ ∠_AOB_ = ∠_APB_",
+    fitsReflex: "½ reflex ∠_AOB_ = ∠_APB_",
+    crease: "crease",
+    askLines: ["Does the folded angle", "fit ∠_APB_ exactly?"],
+    askThink: "Think first: Yes or No?",
+    columns: ["Group", "Quadrilateral", "Does it fit?", "∠_AOB_ and ∠_APB_"],
+    kinds: { A: "Concave", B: "Convex", C: "Crossed" },
+    yes: "Yes ✓",
+    yesNo: "Yes / No",
+    double: "∠_AOB_ = 2∠_APB_",
+    centre: "∠_AOB_ =",
+    edge: "∠_APB_",
+    reflexNote: "In Group B, ∠_AOB_ is the reflex angle.",
   },
 } as const;

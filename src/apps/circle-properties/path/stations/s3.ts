@@ -687,6 +687,7 @@ export const s3: Station = {
         after:
           "The angle at the centre has its corner at O. The angle at the circumference has its corner on the circle. Follow the arms of each: both end at A and B, so both stand on arc AB.",
       },
+      { id: "folding", kind: "folding" },
       {
         id: "drag",
         kind: "explore",

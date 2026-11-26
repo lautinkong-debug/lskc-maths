@@ -10,6 +10,7 @@ import { reasons } from "../content";
 import { Star } from "../LabSprites";
 import MathText from "../MathText";
 import ExploreTask from "./ExploreTask";
+import FoldingTask from "./folding/FoldingTask";
 import NumberTask from "./NumberTask";
 import Quiz, { rightAnswer, type Marked } from "./Quiz";
 import ReasonMaker from "./ReasonMaker";
@@ -62,7 +63,8 @@ export function Stars({ count, of = 3 }: { count: number; of?: number }) {
 const readOnly = (activity: Activity) =>
   activity.kind === "story" ||
   activity.kind === "card" ||
-  activity.kind === "hands";
+  activity.kind === "hands" ||
+  activity.kind === "folding";
 
 function ActivityBody({
   activity,
@@ -80,6 +82,8 @@ function ActivityBody({
       return <StoryTask activity={activity} />;
     case "hands":
       return <HandsTask activity={activity} />;
+    case "folding":
+      return <FoldingTask />;
     case "card":
       return <CardTask activity={activity} pictures={station.pictures} />;
     case "choice":

@@ -158,6 +158,8 @@ export type Activity = Base &
         after: string;
       }
     | { kind: "script"; script: Script }
+    /** The worksheet's paper folding for reason 16.6, as an animation. */
+    | { kind: "folding" }
     | {
         kind: "tiles";
         prompt: string;

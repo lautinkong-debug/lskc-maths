@@ -269,3 +269,46 @@ for (const [name, viewport] of [
       ).toBeInViewport();
     });
   });
+
+for (const [name, viewport] of [
+  ["a laptop", { width: 1280, height: 800 }],
+  ["an iPad upright", { width: 820, height: 1180 }],
+  ["a small phone", { width: 360, height: 740 }],
+] as const)
+  test(`Station 3 folds the sector on ${name}`, async ({ page }) => {
+    const errors: string[] = [];
+    page.on("pageerror", (error) => errors.push(error.message));
+    await page.setViewportSize(viewport);
+    await page.goto("/");
+    await page.getByRole("button", { name: /Angle at the centre/ }).click();
+    await stepper(page)
+      .getByRole("button", { name: /Discover/ })
+      .click();
+    await page.getByRole("button", { name: "Next →" }).click();
+    await page.getByRole("button", { name: "Skip" }).click();
+    await expect(
+      page.getByRole("heading", { name: "Paper folding: cut, fold, compare" }),
+    ).toBeVisible();
+    // The activity is only watched, so Next is open from the start.
+    await expect(page.getByRole("button", { name: "Next →" })).toBeEnabled();
+    await page.getByRole("button", { name: "Fast", exact: true }).click();
+    const picture = page.getByRole("img", { name: "Paper folding animation" });
+    await page.getByRole("button", { name: "▶ Play all" }).click();
+    // Play all stops at the question, so the class can think first.
+    await expect(
+      page.getByRole("button", { name: "Show the answer →" }),
+    ).toBeEnabled({ timeout: 40_000 });
+    await expect(page.getByText(/Think first/)).toBeVisible();
+    await page.getByRole("button", { name: "Show the answer →" }).click();
+    await expect(
+      page.getByRole("button", { name: "Next paper circle →" }),
+    ).toBeEnabled({ timeout: 20_000 });
+    await expect(picture).toBeVisible();
+    await noSidewaysScroll(page);
+    await page.getByRole("button", { name: "Group B, paper circle 1" }).click();
+    await page.getByRole("button", { name: /^Fold$/ }).click();
+    await expect
+      .poll(async () => Number(await picture.getAttribute("data-time")))
+      .toBeGreaterThan(10.5);
+    expect(errors).toEqual([]);
+  });
