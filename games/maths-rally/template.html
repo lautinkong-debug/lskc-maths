@@ -103,6 +103,9 @@ canvas{position:absolute;top:0;left:0;width:100%;height:100%;display:block}
 kbd{display:inline-block;margin-left:.5em;padding:.05em .4em;border-radius:.4em;background:rgba(20,48,77,.12);font:800 .62em Nunito,sans-serif;vertical-align:.15em}
 .primary kbd{background:rgba(255,255,255,.22)}
 @media (hover:none){kbd,.keys{display:none}}
+/* The menu is in the page before the script that makes it work. Hide it until the game is ready, so no early tap is lost on slow Wi-Fi. */
+html:not(.booted) .veil{visibility:hidden}
+html:not(.booted) body::after{content:'Loading…';position:fixed;top:0;right:0;bottom:0;left:0;display:flex;align-items:center;justify-content:center;font:800 22px/1 Nunito,sans-serif;color:#14304d}
 /* Landscape screens (an iPad on its side): keep the Start button on screen. The topic buttons already say what the race covers. */
 @media (min-aspect-ratio:1/1){#startP .lede{display:none}#startP .title{font-size:2.5em;margin-bottom:.3em}#startP{padding-top:1.1em;padding-bottom:1.1em}#startP .tp,#startP .seg button{min-height:3em}#startP .mode{padding:.4em .6em}#startP .topics,#startP .modes,#startP .seg{margin-bottom:.6em}}
 .toast{position:absolute;left:50%;top:calc(var(--hy,40%) + .6em);transform:translateX(-50%);padding:.25em 1em;border-radius:999px;background:var(--ok);color:#fff;font:700 1.55em Fredoka,sans-serif;box-shadow:0 .2em 0 #0d5527;opacity:0;pointer-events:none;white-space:nowrap}
@@ -1498,6 +1501,7 @@ function boot(data) {
   S.forEach((s, p) => { s.c = CH(G.chars[p]); who(s); });
   setTopic(data.topic || store.get('topic', 'dn')); setMode(G.mode); toStart();
   requestAnimationFrame(frame);
+  document.documentElement.classList.add('booted');
 }
 if (location.hash === '#test') window.rally = {
   G, S, get E() { return E; }, setTopic,

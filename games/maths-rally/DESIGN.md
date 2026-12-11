@@ -131,6 +131,7 @@ The question types were matched against Ex 1A Q1–23, the Consolidation Corner,
 - Fonts load without blocking the first paint, so slow school Wi-Fi shows the game at once with fallback fonts.
 - On landscape screens the start menu drops the lede line so Choose racers fits on a 1024 × 768 iPad.
 - Inside a web page frame (the department site), the game scrolls its frame fully on screen when racers are chosen and when a race starts. The site keeps the frame no taller than the screen.
+- The menu stays hidden behind "Loading…" until the script has run (`html.booted`). On the live site the buttons arrived before the script, so a first tap on H.C.F. and L.C.M. was lost.
 
 ## On the department website
 
