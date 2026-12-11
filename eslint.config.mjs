@@ -13,6 +13,8 @@ const eslintConfig = defineConfig([
     "build/**",
     ".vercel/**",
     "next-env.d.ts",
+    // Maths Rally is a stand-alone page in plain browser JavaScript; it has its own tests.
+    "games/**",
   ]),
 ]);
 

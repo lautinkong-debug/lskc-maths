@@ -1,4 +1,9 @@
-import { circleCopy, classroomGamesCopy, copy } from "@/lib/copy";
+import {
+  circleCopy,
+  classroomGamesCopy,
+  copy,
+  mathsRallyCopy,
+} from "@/lib/copy";
 
 /**
  * The slug and page title of every app, for the server side of /apps/[slug].
@@ -19,6 +24,7 @@ export const appTitles: Readonly<Record<string, string>> = {
   congruence: copy.congruence.title,
   similarity: copy.similarity.title,
   "statistical-charts": copy.statisticalCharts.title,
+  "maths-rally": mathsRallyCopy.title,
   "directed-numbers": copy.apps.directedNumbers.title,
   "quadratic-explorer": copy.apps.quadratic.title,
   "unit-circle": copy.apps.unitCircle.title,

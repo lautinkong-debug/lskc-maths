@@ -18,6 +18,12 @@ import { copy } from "@/lib/copy";
 import type { AppSettings } from "@/lib/db/appSettings";
 import { PresentationFrame } from "./PresentationFrame";
 
+/** Apps that also run as one stand-alone page, for class sets of iPads. */
+const classroomPages: Record<string, string | undefined> = {
+  "circle-properties": "/apps/circle-properties/classroom",
+  "maths-rally": "/games/maths-rally/index.html",
+};
+
 const components = Object.fromEntries(
   appRegistry.map((app) => [app.slug, lazy(app.load)]),
 );
@@ -157,8 +163,8 @@ export function AppHost({
         canPresent={readySlug === slug}
         canShare={availability !== "teacherOnly"}
         classroomHref={
-          availability !== "teacherOnly" && slug === "circle-properties" && ACCESS_MODE === "public"
-            ? "/apps/circle-properties/classroom"
+          availability !== "teacherOnly" && ACCESS_MODE === "public"
+            ? classroomPages[slug]
             : undefined
         }
       >

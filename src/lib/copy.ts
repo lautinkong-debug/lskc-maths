@@ -4532,6 +4532,16 @@ export const circleLessonCopy = {
   restart: "Start the lesson again",
 } as const;
 
+/** Maths Rally: the game's own wording lives in games/maths-rally/template.html. */
+export const mathsRallyCopy = {
+  title: "Maths Rally",
+  topic: "Directed numbers · H.C.F. and L.C.M.",
+  summary:
+    "A kart race for one or two players. Steer into the gate with the right answer. Every mistake gets a step-by-step fix.",
+  frameTitle: "Maths Rally game",
+  tip: "On iPads, open the Student class link for the full screen. Two players can share one screen.",
+} as const;
+
 export const classroomGamesCopy = {
   title: "Classroom Games",
   topic: "Mixed maths revision",

@@ -3,7 +3,13 @@ import ClassroomGamesThumbnail from "./classroom-games/Thumbnail";
 import LinearEquationsThumbnail from "./linear-equations/Thumbnail";
 import type { ComponentType } from "react";
 import type { Level, Strand } from "@/lib/constants";
-import { copy, circleCopy, classroomGamesCopy } from "@/lib/copy";
+import {
+  copy,
+  circleCopy,
+  classroomGamesCopy,
+  mathsRallyCopy,
+} from "@/lib/copy";
+import MathsRallyThumbnail from "./maths-rally/Thumbnail";
 import QuadraticThumbnail from "./quadratic-explorer/Thumbnail";
 import UnitCircleThumbnail from "./unit-circle/Thumbnail";
 import InequalityThumbnail from "./inequality-number-line/Thumbnail";
@@ -143,6 +149,17 @@ export const appRegistry: readonly AppEntry[] = [
     summary: copy.statisticalCharts.summary,
     thumbnail: StatisticalChartsThumbnail,
     load: () => import("./statistical-charts"),
+  },
+  {
+    slug: "maths-rally",
+    topicCodes: ["1A01", "1A02"],
+    title: mathsRallyCopy.title,
+    topic: mathsRallyCopy.topic,
+    levels: ["F1"],
+    strand: "number-algebra",
+    summary: mathsRallyCopy.summary,
+    thumbnail: MathsRallyThumbnail,
+    load: () => import("./maths-rally"),
   },
   {
     slug: "directed-numbers",

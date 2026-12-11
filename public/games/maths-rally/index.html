@@ -1,0 +1,2549 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Number Line Rally</title>
+<meta name="claude:search" content="A seaside kart racing quiz for practising positive and negative numbers, or H.C.F. and L.C.M., for one player or two players side by side on one iPad or interactive whiteboard. Players pick an animal racer and steer into one of three answer gates; every wrong answer comes from a common mistake and gets number-line feedback in concrete, pictorial and abstract steps. Five levels run from ordering negatives to order of operations and powers, ending with a podium, badges, a skills report and targeted practice.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<script>/* Fonts load without holding up the page: on slow school Wi-Fi the game draws at once with backup fonts. */
+(() => { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800;900&display=swap'; document.head.appendChild(l); })();</script>
+<style>
+/* VOICE occasion: a bright seaside arcade race for 12-year-olds in a maths lesson, alone or head to head
+   IDEA a coastal kart rally where the three answer gates are road signs over the lanes; animal racers
+   PICTURE each player's own road running down to the sea, karts, palms, umbrellas and the answer gates
+   COLOUR sky blue and sea teal, warm sand, slate road; coral, amber and teal mark gates A, B and C; navy strip between players
+   TYPE Fredoka for game lettering, Nunito for questions and feedback
+   LAYOUT one player: full screen. two players: split screen with a race strip in the middle. Question at the top of each half, answer buttons at the bottom within reach on a whiteboard */
+:root{color-scheme:light;--ink:#14304d;--mute:#4b647c;--card:#fffdf7;--line:#d6e3ec;--coral:#df3f37;--a:#f0524a;--b:#f4a81d;--c:#11a0b2;--ok:#15803d;--bad:#d1342c;--sun:#ffc83d}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0;overscroll-behavior:none}
+body{background:#3aa6ee;color:var(--ink);font:16px/1.45 Nunito,"Segoe UI",system-ui,sans-serif;overflow:hidden}
+button{font:inherit;color:inherit;-webkit-user-select:none;user-select:none}
+button:focus-visible,summary:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+[hidden]{display:none!important}
+.game{position:fixed;top:0;right:0;bottom:0;left:0;overflow:hidden;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:none;-webkit-tap-highlight-color:transparent}
+/* ---- the two halves ---- */
+.side{position:absolute;overflow:hidden;font-size:16px}
+.one .side[data-p="1"],.one .mid{display:none}
+.one .side[data-p="0"]{top:0;right:0;bottom:0;left:0}
+.two .side[data-p="0"]{top:0;bottom:0;left:0;right:calc(50% + var(--mw)/2)}
+.two .side[data-p="1"]{top:0;bottom:0;right:0;left:calc(50% + var(--mw)/2)}
+canvas{position:absolute;top:0;left:0;width:100%;height:100%;display:block}
+.top{position:absolute;top:0;left:0;right:0;display:grid;grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"who card stats";gap:.6em;align-items:start;padding:max(.6em,env(safe-area-inset-top)) max(.6em,env(safe-area-inset-right)) 0 max(.6em,env(safe-area-inset-left));pointer-events:none}
+.top>*{pointer-events:auto}
+.narrow .top{grid-template-columns:auto minmax(0,1fr);grid-template-areas:"who stats" "card card";gap:.45em}
+.menu .top,.menu .bar{display:none}
+.who{grid-area:who;position:relative;display:flex;align-items:center;gap:.45em;padding:.3em .9em .3em .3em;border-radius:999px;background:var(--ink);color:#fff;box-shadow:0 .25em 0 rgba(8,28,48,.3);justify-self:start}
+.face{position:relative;display:grid;place-items:center;flex:none;width:2.7em;height:2.7em;border-radius:50%;background:#fff;box-shadow:inset 0 0 0 .14em rgba(255,255,255,.65)}
+.face svg{width:100%;height:100%;display:block}
+.nm{display:grid;line-height:1.05}
+.nm .name{font:700 .95em/1.1 Fredoka,sans-serif}
+.nm .pos{font:700 1.45em/1 Fredoka,sans-serif;color:var(--sun);font-variant-numeric:tabular-nums}
+.fl{position:absolute;left:1.9em;bottom:-.35em;display:flex;align-items:center;gap:.05em;padding:.05em .4em .05em .2em;border-radius:999px;background:#ff7a1a;font:700 .75em Fredoka,sans-serif;color:#fff;box-shadow:0 .15em 0 #b34d00}
+.fl svg{width:1.1em;height:1.1em}
+.card{grid-area:card;justify-self:center;width:min(100%,40em);padding:.5em .8em .65em;border-radius:1.1em;background:var(--card);box-shadow:0 .3em 0 rgba(8,28,48,.2)}
+.qtop{display:flex;justify-content:space-between;gap:.6em;font-size:.8em;font-weight:800;color:var(--mute)}
+.qtop .lvl{flex:1;min-width:0}
+.qtop .hint{white-space:nowrap;font-variant-numeric:tabular-nums}
+.help{position:relative;flex:none;align-self:center;min-height:2em;margin:-.2em 0 -.1em;padding:.2em .85em;border:0;border-radius:999px;background:#fff1bf;color:var(--ink);font:800 1.2em/1 Nunito,sans-serif;box-shadow:0 .12em 0 #e3b52a;cursor:pointer}
+.help::before{content:'';position:absolute;inset:-.55em -.35em}
+.help[aria-pressed=true]{background:#e9eef3;box-shadow:none;color:var(--mute)}
+.idle .help{visibility:hidden}
+.tip{margin:-.15em 0 .45em;padding:.35em .65em;border-radius:.6em;background:#fff6d6;color:var(--ink);font-weight:800;font-size:.95em;line-height:1.3;text-align:center}
+.nl.tall{max-height:10.5em}
+.coach.noarrow::after{display:none}
+.q{margin:.1em 0 .4em;min-height:1.2em;font:600 1.6em/1.2 Fredoka,sans-serif;text-align:center;text-wrap:balance}
+.q sup,.why sup,.abs sup,.then sup,.grp sup,.review sup{font-size:.62em;line-height:0}
+.timer{height:.42em;border-radius:.21em;background:#e3ecf2;overflow:hidden}
+.timer i{display:block;width:100%;height:100%;border-radius:.21em;background:var(--c);transform-origin:left}
+.idle .timer i{transform:scaleX(0)}
+.stats{grid-area:stats;display:flex;flex-direction:column;gap:.35em;min-width:6.6em}
+.narrow .stats{flex-direction:row;flex-wrap:wrap;justify-content:flex-end;align-items:center;min-width:0}
+.pill{display:flex;justify-content:space-between;align-items:center;gap:.4em;padding:.2em .6em;border-radius:.7em;background:var(--card);box-shadow:0 .2em 0 rgba(8,28,48,.18);white-space:nowrap}
+.pill small{display:flex;font-size:.75em;font-weight:800;color:var(--mute)}
+.pill small svg{width:1.35em;height:1.35em}
+.pill b{font:700 1.15em/1.15 Fredoka,sans-serif;font-variant-numeric:tabular-nums}
+.narrow .lap{display:none}
+.tools{display:flex;gap:.35em;justify-content:space-between}
+.icon{display:grid;place-items:center;width:2.75em;height:2.75em;padding:0;border:0;border-radius:.75em;background:var(--card);box-shadow:0 .2em 0 rgba(8,28,48,.18);cursor:pointer}
+.icon svg{width:50%;height:50%}
+.icon[aria-pressed=true]{background:var(--sun)}
+.snd[aria-pressed=true] .off,.snd[aria-pressed=false] .on{display:none}
+/* answer buttons at the bottom of each half */
+.bar{position:absolute;left:50%;bottom:0;transform:translateX(-50%);width:min(100%,48em);display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) auto;gap:.5em;align-items:end;padding:0 max(.6em,env(safe-area-inset-right)) max(.6em,env(safe-area-inset-bottom)) max(.6em,env(safe-area-inset-left));pointer-events:none}
+.bar>*{pointer-events:auto}
+.opt{display:flex;align-items:center;justify-content:center;gap:.35em;min-height:2.7em;padding:.2em .3em;border:.13em solid var(--line);border-radius:.75em;background:#fff;font:800 1.3em/1.1 Nunito,sans-serif;box-shadow:0 .2em 0 rgba(8,28,48,.25);cursor:pointer;transition:transform .1s,border-color .1s,background .1s}
+.opt i{flex:none;width:1.25em;height:1.25em;border-radius:50%;color:#fff;font:700 .72em/1.25em Fredoka,sans-serif;font-style:normal;text-align:center}
+.opt[data-l="0"] i{background:var(--a)}
+.opt[data-l="1"] i{background:var(--b)}
+.opt[data-l="2"] i{background:var(--c)}
+.opt span{white-space:nowrap}
+.opt[aria-pressed=true]{border-color:var(--ink);background:#fff6d6;transform:translateY(-.18em);box-shadow:0 .2em 0 var(--ink),0 0 0 .16em var(--sun)}
+.opt.right{border-color:var(--ok);background:#dcf7e7;box-shadow:0 .2em 0 var(--ok)}
+.opt.wrong{border-color:var(--bad);background:#fde2df;box-shadow:0 .2em 0 var(--bad)}
+.bar.idle .opt span{visibility:hidden}
+.bar.long .opt{font-size:1.05em}
+.narrow .bar.long .opt{flex-direction:column;gap:.05em}
+.slim .bar{grid-template-columns:repeat(3,minmax(0,1fr));gap:.4em}
+.slim .go{grid-column:1/-1;grid-row:1;min-height:2.4em;border-radius:1.2em}
+.slim .opt{min-height:3em}
+.slim .fb{padding:.4em}
+.slim .fbc{padding:.9em .8em}
+.slim .stage{grid-template-columns:minmax(0,1fr);gap:.15em}
+.slim .chars{gap:.3em}
+.slim .ch .face{width:2.9em;height:2.9em}
+.go{display:grid;place-items:center;min-width:3.4em;min-height:3.5em;padding:0 .7em;border:0;border-radius:1.75em;background:var(--sun);font:700 1.2em/1 Fredoka,sans-serif;box-shadow:0 .25em 0 #c48b00;cursor:pointer}
+.go small{font:800 .55em Nunito,sans-serif}
+.go[aria-pressed=true]{background:#3dbb5b;color:#fff;box-shadow:0 .25em 0 #1f7a37}
+.go:disabled{opacity:.55}
+.opt:active,.go:active,.btn:active,.ready:active,.ch:active{transform:translateY(.15em)}
+kbd{display:inline-block;margin-left:.5em;padding:.05em .4em;border-radius:.4em;background:rgba(20,48,77,.12);font:800 .62em Nunito,sans-serif;vertical-align:.15em}
+.primary kbd{background:rgba(255,255,255,.22)}
+@media (hover:none){kbd,.keys{display:none}}
+/* Landscape screens (an iPad on its side): keep the Start button on screen. The topic buttons already say what the race covers. */
+@media (min-aspect-ratio:1/1){#startP .lede{display:none}#startP .title{font-size:2.5em;margin-bottom:.3em}#startP{padding-top:1.1em;padding-bottom:1.1em}#startP .tp,#startP .seg button{min-height:3em}#startP .mode{padding:.4em .6em}#startP .topics,#startP .modes,#startP .seg{margin-bottom:.6em}}
+.toast{position:absolute;left:50%;top:calc(var(--hy,40%) + .6em);transform:translateX(-50%);padding:.25em 1em;border-radius:999px;background:var(--ok);color:#fff;font:700 1.55em Fredoka,sans-serif;box-shadow:0 .2em 0 #0d5527;opacity:0;pointer-events:none;white-space:nowrap}
+.toast.gold{background:var(--sun);color:var(--ink);box-shadow:0 .2em 0 #c48b00}
+.toast.on{animation:pop 1.2s ease-out both}
+@keyframes pop{0%{opacity:0;transform:translateX(-50%) scale(.5)}15%{opacity:1;transform:translateX(-50%) scale(1.12)}25%{transform:translateX(-50%) scale(1)}80%{opacity:1}100%{opacity:0;transform:translateX(-50%) scale(1)}}
+.wait{position:absolute;left:50%;top:calc(var(--hy,40%) + 4.4em);transform:translateX(-50%);display:flex;align-items:center;gap:.4em;padding:.3em 1em .3em .35em;border-radius:999px;background:rgba(20,48,77,.88);color:#fff;font-weight:800;white-space:nowrap}
+.wait .face{width:2em;height:2em}
+/* character select, inside each half */
+.pick{position:absolute;left:50%;top:max(.7em,env(safe-area-inset-top));transform:translateX(-50%);width:min(calc(100% - 1.2em),31em);max-height:calc(100% - 8.5em);overflow:auto;padding:.8em 1em 1em;border-radius:1.3em;background:var(--card);box-shadow:0 .4em 0 rgba(8,28,48,.25);touch-action:pan-y}
+.ptag{display:inline-block;margin:0 0 .2em;padding:.05em .7em;border-radius:999px;background:var(--ink);color:#fff;font:700 .85em Fredoka,sans-serif}
+.pick h2{margin:0;font:700 1.45em/1.1 Fredoka,sans-serif}
+.chars{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.45em;margin:.6em 0 .4em}
+.ch{position:relative;display:grid;justify-items:center;gap:.1em;padding:.35em .15em .25em;border:.15em solid var(--line);border-radius:.9em;background:#fff;cursor:pointer}
+.ch .face{width:3.3em;height:3.3em}
+.ch>span:last-of-type{font-weight:900;font-size:.88em}
+.ch[aria-checked=true]{border-color:var(--ink);background:#fff6d6;box-shadow:inset 0 -.22em 0 var(--sun)}
+.ch:disabled{opacity:.4;cursor:default}
+.tk{position:absolute;top:.15em;right:.15em;padding:0 .4em;border-radius:999px;background:var(--ink);color:#fff;font:800 .68em Nunito,sans-serif;font-style:normal}
+.blurb{min-height:1.4em;margin:.1em 0 .6em;font-weight:800;color:var(--mute);text-align:center}
+.blurb b{color:var(--ink)}
+.prow{display:grid;grid-template-columns:auto minmax(0,1fr);gap:.5em}
+.ready{min-height:2.3em;padding:0 .8em;border:0;border-radius:.75em;background:var(--coral);color:#fff;font:700 1.3em/1.1 Fredoka,sans-serif;box-shadow:0 .2em 0 #9e2a24;cursor:pointer}
+.ready[aria-pressed=true]{background:var(--ok);box-shadow:0 .2em 0 #0d5527}
+.ready small{display:block;font:800 .55em Nunito,sans-serif}
+.pick .keys{margin:.6em 0 0;font-size:.8em}
+/* feedback, inside the half that answered wrong */
+.fb{position:absolute;top:0;right:0;bottom:0;left:0;display:flex;padding:.7em;background:rgba(10,34,56,.32);overflow:auto;touch-action:pan-y;scroll-padding:1.2em}
+.fbc{width:min(100%,32em);margin:auto;padding:1em 1.15em;border-radius:1.3em;background:var(--card);box-shadow:0 .45em 0 rgba(8,28,48,.25)}
+.fbc h2{margin:0;font:700 1.6em/1.1 Fredoka,sans-serif;color:var(--bad)}
+.you{margin:.15em 0 0;font-weight:800;color:var(--mute)}
+.you s{color:var(--bad);text-decoration-thickness:2px}
+.you b{color:var(--ok)}
+.why{margin:.6em 0 .5em;font-size:1.05em;font-weight:800}
+.stage{display:grid;grid-template-columns:5.6em minmax(0,1fr);gap:.6em;align-items:start;padding:.5em 0;border-top:2px dashed var(--line)}
+.stage>b{padding-top:.2em;font-size:.82em;font-weight:900;color:var(--mute)}
+.stage p{margin:0;font-weight:700}
+.abs{font:600 1.45em/1.25 Fredoka,sans-serif}
+.nl{display:block;width:100%;height:auto;max-height:8.5em}
+/* H.C.F. and L.C.M. pictures */
+table.sd{margin:.2em auto;border-collapse:collapse;font:700 1.15em Fredoka,sans-serif}
+.sd td{padding:.08em .55em;text-align:center;min-width:1.6em}
+.sd td.dv{border-right:.12em solid var(--ink);color:var(--mute)}
+.sd tr:not(:last-child) td:not(:first-child){border-bottom:.12em solid var(--ink)}
+.sd tr:not(:last-child) td:nth-child(2){border-left:.12em solid var(--ink)}
+.sd .hi{color:#0b7d8b;font-weight:900;background:#e2f4f2;border-radius:.3em}
+.venn{display:block;width:100%;max-width:26em;height:auto;margin:0 auto}
+.venn circle{fill:rgba(11,125,139,.08);stroke:#0b7d8b;stroke-width:2.5}
+.venn .vb{fill:rgba(255,122,89,.08);stroke:var(--coral)}
+.venn text{text-anchor:middle;font:700 19px Fredoka,sans-serif;fill:var(--ink)}
+.venn .vl{font-size:17px;fill:var(--mute)}
+.v-hcf circle{fill:none}
+.nl .ba{fill:#cdeee9}.nl .bb{fill:#ffe0d6}.nl .cut{stroke:var(--ink);stroke-width:2.5}
+.nl .bl{font:700 16px Fredoka,sans-serif;fill:var(--ink)}.nl .bl-r{text-anchor:start}
+.nl .dd{fill:#0b7d8b}
+.chain{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:.3em;margin:.3em 0;font:700 1.2em Fredoka,sans-serif}
+.chain .ch{padding:.1em .5em;border-radius:.5em;background:#e2f4f2}
+.chain i{font-style:normal;color:var(--mute);font-size:.85em}
+.ml,.cap{margin:.15em 0;font-weight:700}
+.ml b{color:#0b7d8b}
+.cap{color:var(--mute);font-size:.92em}
+.q .qnl{width:min(100%,15em);max-height:none;margin:.2em auto 0}
+.q .qnl text{font-size:16px}.q .qnl .t0{font-size:19px}
+.nl .ql{font:700 25px Fredoka,sans-serif;fill:var(--ink)}.nl .qa{fill:var(--ink)}
+.review .qnl{width:12em;margin:.1em 0}
+.nl .ax{stroke:var(--ink);stroke-width:2.5}
+.nl .tk{stroke:#8aa0b4;stroke-width:2}
+.nl .tk0{stroke:var(--ink);stroke-width:3.5}
+.nl text{text-anchor:middle;font:700 14px Nunito,sans-serif;fill:var(--mute)}
+.nl .t0{font-size:17px;font-weight:900;fill:var(--ink)}
+.nl .jp,.nl .gp{fill:none;stroke:var(--ink);stroke-width:3}
+.nl .gp{stroke:#0b7d8b}
+.nl .jpl,.nl .gpl{font:700 16px Fredoka,sans-serif;fill:var(--ink)}
+.nl .gpl{fill:#0b7d8b}
+.nl .ahd{fill:var(--ink)}
+.nl circle.d-ok{fill:var(--ok)}
+.nl circle.d-bad{fill:var(--bad)}
+.nl circle.d-start{fill:var(--ink)}
+.nl circle.d-plain{fill:#8aa0b4}
+.nl text.dl{font-size:16px;font-weight:900}
+.nl text.d-ok{fill:var(--ok)}
+.nl text.d-bad{fill:var(--bad)}
+.nl text.d-start{fill:var(--ink)}
+.nl text.d-plain{fill:var(--mute)}
+.rule{margin:.25em 0 0;font-size:1.05em;font-weight:800}
+.rule .neg{color:var(--bad)}
+.rule .pos{color:var(--ok)}
+.grp{display:flex;flex-wrap:wrap;align-items:flex-start;gap:.35em;margin:0;font:600 1.35em/1.3 Fredoka,sans-serif}
+.grp>span:not(.box){padding-top:.25em}
+.box{display:inline-flex;flex-direction:column;align-items:center;padding:.15em .55em .2em;border:.14em solid var(--b);border-radius:.6em;background:#fff6dc}
+.box small{font:900 .62em/1.2 Nunito,sans-serif;color:#8a5700}
+.then{margin:.35em 0 0;font:600 1.15em/1.35 Fredoka,sans-serif}
+.gotit{width:100%;margin-top:.7em}
+/* the strip between two players */
+.mid{position:absolute;display:flex;flex-direction:column;align-items:center;gap:.5em;padding:.5em 0 1em;background:linear-gradient(#14304d,#1e446b);font-size:calc(var(--mw) / 3.3)}
+.two .mid{top:0;bottom:0;left:calc(50% - var(--mw)/2);width:var(--mw)}
+.mid .tools{flex-direction:column}
+.track{position:relative;flex:1;width:.5em;margin:1.6em 0 1em;border-radius:999px;background:repeating-linear-gradient(rgba(255,255,255,.35) 0 .6em,rgba(255,255,255,.12) .6em 1.2em)}
+.menu .track{visibility:hidden}
+.flag{position:absolute;left:50%;top:-1.5em;width:1.7em;height:1.2em;transform:translateX(-50%);border-radius:.15em;background:repeating-conic-gradient(#1d2129 0 25%,#fff 0 50%) 0 0/50% 50%;box-shadow:0 0 0 .12em #fff}
+.lapm{position:absolute;left:-.35em;right:-.35em;bottom:var(--at);height:.18em;border-radius:.1em;background:rgba(255,255,255,.7)}
+.tok{position:absolute;left:50%;bottom:var(--pos,0%);width:2.2em;height:2.2em;transform:translate(-50%,50%);border-radius:50%;box-shadow:0 0 0 .14em #fff,0 .2em .3em rgba(0,0,0,.35);transition:bottom .35s,left .35s}
+.tok .face{width:100%;height:100%}
+#tok0{margin-left:-.75em}#tok1{margin-left:.75em}#tok2{width:1.85em;height:1.85em;z-index:0}
+.tok b{position:absolute;bottom:-.55em;left:50%;transform:translateX(-50%);padding:0 .3em;border-radius:.4em;background:#fff;color:var(--ink);font:800 .6em/1.3 Nunito,sans-serif}
+.crown{position:absolute;left:50%;top:-.8em;width:1.5em;transform:translateX(-50%);display:none}
+.lead .crown{display:block}
+.tok.lead{z-index:1}
+#tok0 b{left:-.15em;transform:none}#tok1 b{left:auto;right:-.15em;transform:none}#tok2.near b{visibility:hidden}
+.mid .icon{width:2.4em;height:2.4em}
+.menu .mid #pz{visibility:hidden}
+/* menus over the whole screen */
+.veil{position:absolute;top:0;right:0;bottom:0;left:0;display:flex;padding:max(1em,env(safe-area-inset-top)) 1em max(1em,env(safe-area-inset-bottom));background:rgba(10,34,56,.3);overflow:auto;touch-action:pan-y;font-size:var(--gu,16px)}
+.panel{width:min(100%,34em);margin:auto;padding:1.4em 1.5em 1.5em;border-radius:1.5em;background:var(--card);box-shadow:0 .5em 0 rgba(8,28,48,.25)}
+.title{margin:0;font:700 3.2em/.95 Fredoka,sans-serif;letter-spacing:-.01em}
+.title small{display:block;font-size:.42em;color:var(--c);letter-spacing:.02em}
+.title span{color:var(--coral)}
+.lede{margin:.5em 0 1em;font-size:1.05em;font-weight:700;color:var(--mute)}
+.lbl{margin:0 0 .35em;font-weight:900}
+.modes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.55em;margin-bottom:.9em}
+.mode{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:.6em;padding:.6em .7em;border:.18em solid var(--line);border-radius:1em;background:#fff;text-align:left;cursor:pointer}
+.mode b{display:block;font:700 1.25em/1.1 Fredoka,sans-serif}
+.mode small{display:block;font-weight:800;color:var(--mute);line-height:1.25}
+.mode .faces{display:flex}
+.mode .face{width:2.4em;height:2.4em}
+.mode .face+.face{margin-left:-.7em}
+.mode[aria-checked=true]{border-color:var(--coral);background:#fff1ef;box-shadow:inset 0 -.22em 0 var(--coral)}
+.topics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5em;margin-bottom:.9em}
+.tp{min-height:3.6em;padding:.4em .5em;border:.18em solid var(--line);border-radius:.9em;background:#fff;font:700 1.15em Fredoka,sans-serif;cursor:pointer}
+.tp small{display:block;font:800 .62em Nunito,sans-serif;color:var(--mute)}
+.tp[aria-checked=true]{border-color:var(--coral);background:#fff1ef;box-shadow:inset 0 -.22em 0 var(--coral)}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.5em;margin-bottom:.9em}
+.seg button{min-height:3.6em;border:.18em solid var(--line);border-radius:.9em;background:#fff;font:700 1.15em Fredoka,sans-serif;cursor:pointer}
+.seg small{display:block;font:800 .65em Nunito,sans-serif;color:var(--mute)}
+.seg [aria-checked=true]{border-color:var(--c);background:#e1f5f7;box-shadow:inset 0 -.2em 0 var(--c)}
+.row{display:flex;flex-wrap:wrap;gap:.5em;margin:0 0 1em}
+.toggle{min-height:2.75em;padding:0 .9em;border:.18em solid var(--line);border-radius:.75em;background:#fff;font-weight:800;cursor:pointer}
+.toggle[aria-pressed=true]{border-color:var(--ink);background:var(--sun)}
+.btn{min-height:3.2em;padding:0 1.4em;border:0;border-radius:1em;font:700 1.2em Fredoka,sans-serif;cursor:pointer}
+.primary{background:var(--coral);color:#fff;box-shadow:0 .3em 0 #9e2a24}
+.amber{background:var(--sun);color:var(--ink);box-shadow:0 .3em 0 #c48b00}
+.big{width:100%;min-height:3.4em;font-size:1.45em}
+.keys{margin:.9em 0 0;font-size:.88em;font-weight:700;color:var(--mute)}
+.mut{margin:.3em 0;font-weight:700;color:var(--mute)}
+/* countdown */
+.count{position:absolute;top:0;right:0;bottom:0;left:0;display:grid;place-items:center;align-content:center;gap:.3em;pointer-events:none;font-size:var(--gu,16px)}
+.lights{display:flex;gap:.55em;padding:.55em .7em;border-radius:1.2em;background:#1d2129;box-shadow:0 .35em 0 rgba(0,0,0,.3)}
+.lights i{width:2.4em;height:2.4em;border-radius:50%;background:#3a404c}
+.lights.s1 i:nth-child(1),.lights.s2 i:nth-child(-n+2),.lights.s3 i{background:#f0524a;box-shadow:0 0 1em #f0524a}
+.lights.go i{background:#3dd36b;box-shadow:0 0 1em #3dd36b}
+.cnum{font:700 6em/1 Fredoka,sans-serif;color:#fff;text-shadow:0 .06em 0 var(--ink),0 0 .2em rgba(20,48,77,.6);-webkit-text-stroke:.03em var(--ink)}
+.cnum.on{animation:beat .7s ease-out both}
+@keyframes beat{0%{transform:scale(1.6);opacity:0}30%{transform:scale(1);opacity:1}100%{transform:scale(.92);opacity:1}}
+/* results */
+.res{width:min(100%,64em);margin:auto;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,21em),1fr));gap:1em;align-items:start}
+.res .panel{width:auto;margin:0}
+.res .head,.res .acts{grid-column:1/-1}
+.res.solo{width:min(100%,40em);grid-template-columns:minmax(0,1fr)}
+.head{text-align:center}
+.rt{margin:0;font:700 2.1em/1.1 Fredoka,sans-serif}
+.podium{display:flex;justify-content:center;align-items:flex-end;gap:.5em;margin:.8em 0 .2em}
+.step{position:relative;display:grid;justify-items:center;gap:.2em;width:7.5em}
+.step .face{width:4.4em;height:4.4em}
+.step .crown{display:block;top:-1.3em;width:2.4em}
+.pnm{font-weight:900;line-height:1.15;text-align:center}
+.blk{width:100%;display:grid;place-items:start center;padding-top:.15em;border-radius:.6em .6em 0 0;background:#d9e4ee;font:700 1.8em Fredoka,sans-serif;color:var(--ink)}
+.r1 .blk{height:3.4em;background:var(--sun)}
+.r2 .blk{height:2.3em}
+.r3 .blk{height:1.6em;background:#f1c9a5}
+.jump .r1 .face{animation:hop 1s ease-in-out infinite}
+@keyframes hop{0%,100%{transform:translateY(0)}50%{transform:translateY(-.35em)}}
+.near{margin:.5em 0 0;font-weight:800;color:var(--mute)}
+.near b{color:var(--ok)}
+.pch{display:grid;grid-template-columns:auto minmax(0,1fr);gap:.8em;align-items:center}
+.pch .face{width:4.6em;height:4.6em}
+.pn{margin:0;font:700 1.35em/1.1 Fredoka,sans-serif}
+.pl{margin:.1em 0 0;font:700 2.6em/1 Fredoka,sans-serif}
+.score{margin:.15em 0 0;font:700 1.35em Fredoka,sans-serif}
+.score b{color:var(--ok)}
+.badges{display:flex;flex-wrap:wrap;gap:.4em;margin:.8em 0}
+.badge{display:inline-flex;align-items:center;gap:.3em;padding:.2em .7em .2em .35em;border-radius:999px;background:#fff6d6;border:.12em solid #f1d27a;font-weight:900}
+.badge svg{width:1.4em;height:1.4em}
+h3{margin:.9em 0 .4em;font:700 1.2em Fredoka,sans-serif}
+.skill{display:grid;grid-template-columns:minmax(0,1fr) minmax(3.6em,7em) 2.6em;gap:.6em;align-items:center;padding:.15em 0;font-weight:800}
+.skill b{text-align:right;font-variant-numeric:tabular-nums}
+.sbar{height:.75em;border-radius:.4em;background:#e3ecf2;overflow:hidden}
+.sbar i{display:block;height:100%;border-radius:.4em;background:var(--c)}
+.mist{margin:.45em 0;padding:.5em .75em;border:.12em solid var(--line);border-radius:.9em;background:#fff;font-weight:700}
+.mist b{color:var(--bad)}
+details{margin-top:.9em}
+summary{display:flex;align-items:center;min-height:2.75em;font-weight:900;cursor:pointer}
+.review{margin:.3em 0 0;padding-left:1.6em;font-weight:700}
+.review li{padding:.15em 0}
+.review .ok::marker{color:var(--ok)}
+.review .no::marker{color:var(--bad)}
+.review b{color:var(--ok);white-space:nowrap}
+.review s{color:var(--bad);white-space:nowrap}
+.acts{display:flex;flex-wrap:wrap;justify-content:center;gap:.7em}
+.acts .btn{flex:1 1 11em}
+.acts .toggle{flex:1 1 8em;min-height:3.2em}
+.go b{font:inherit}
+.go small{display:block;margin-top:.1em;font:800 .5em Nunito,sans-serif;letter-spacing:.03em}
+.slim .go{display:flex;justify-content:center;align-items:baseline;gap:.5em}
+.go:not(:disabled):not([aria-pressed=true]){animation:glow 1.6s ease-in-out infinite}
+@keyframes glow{0%,100%{box-shadow:0 .25em 0 #c48b00}50%{box-shadow:0 .25em 0 #c48b00,0 0 0 .3em rgba(255,211,77,.45)}}
+.toast small{display:block;margin-top:.05em;font-size:.62em;letter-spacing:.02em}
+.coach{position:absolute;right:max(.6em,env(safe-area-inset-right));bottom:calc(100% + .7em);max-width:min(17em,92%);margin:0;padding:.5em .75em;border-radius:.8em;background:var(--ink);color:#fff;font-weight:800;font-size:.9em;line-height:1.3;box-shadow:0 .25em 0 rgba(0,0,0,.2);pointer-events:none;animation:hop 1.4s ease-in-out infinite}
+.coach::after{content:'';position:absolute;right:1.6em;top:100%;border:.5em solid transparent;border-top-color:var(--ink)}
+.coach b{color:var(--sun)}
+.fix{margin-top:.35em;padding-top:.55em;border-top:2px dashed var(--line)}
+.fixq{margin:0 0 .45em;font:700 1.15em/1.2 Fredoka,sans-serif;color:var(--ink)}
+.chips{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.45em}
+.chip{display:flex;align-items:center;justify-content:center;gap:.35em;min-height:2.6em;padding:.2em .3em;border:.13em solid var(--line);border-radius:.7em;background:#fff;color:var(--ink);font:800 1.1em/1.1 Nunito,sans-serif;box-shadow:0 .18em 0 rgba(8,28,48,.15);cursor:pointer}
+.chip i{display:grid;place-items:center;width:1.4em;height:1.4em;border-radius:50%;background:var(--ink);color:#fff;font:700 .75em Fredoka,sans-serif;font-style:normal;flex:none}
+.chip:disabled{opacity:.45;cursor:default}
+.chip:disabled span{text-decoration:line-through}
+.chip.yes{background:#dcf7e7;border-color:var(--ok);opacity:1}
+.chip.yes span{text-decoration:none}
+.chip.yes i{background:var(--ok)}
+.chip.no{animation:nudge .35s}
+@keyframes nudge{20%,60%{transform:translateX(-.25em)}40%,80%{transform:translateX(.25em)}}
+.fixhint{margin:.45em 0 0;font-weight:800;color:var(--bad)}
+.slim .chips,.chips.long{grid-template-columns:minmax(0,1fr)}
+.replay{margin:.25em 0 0;padding:.15em .6em;border:0;border-radius:999px;background:rgba(20,48,77,.1);color:var(--ink);font:800 .85em Nunito,sans-serif;cursor:pointer}
+.nl .kb{fill:#f0524a}.nl .kh{fill:#ffcf8a}.nl .kw{fill:#1d2129}
+.wait span{display:flex;flex-direction:column;line-height:1.2}
+.wait small{font-size:.8em;font-weight:700;opacity:.85}
+.wait{white-space:normal;max-width:94%}
+.tip small{display:block;margin-top:.15em;font-size:.85em;color:var(--mute)}
+.lvlc{position:absolute;left:50%;bottom:6.4em;transform:translateX(-50%);width:min(92%,25em);padding:.6em .9em .7em;border-radius:1.1em;background:rgba(255,253,245,.97);box-shadow:0 .35em 0 rgba(8,28,48,.25);text-align:center;pointer-events:none;animation:lvlin .5s cubic-bezier(.2,1.5,.4,1) both}
+.slim .lvlc{bottom:9.6em}
+.lvt{margin:0;font:700 .95em Fredoka,sans-serif;color:#a06d00}
+.lvlc h3{margin:.05em 0 .25em;font:700 1.45em/1.1 Fredoka,sans-serif;color:var(--ink)}
+.lvr{margin:0;font-weight:800;line-height:1.3}
+.lvx{margin:.3em 0 0;font:600 1.2em/1.25 Fredoka,sans-serif;color:var(--ink)}
+.lvx sup,.lvr sup{font-size:.62em;line-height:0}
+.lvlc .nl{max-height:7em;margin:.15em auto 0}
+@keyframes lvlin{0%{opacity:0;transform:translateX(-50%) scale(.7)}100%{opacity:1;transform:translateX(-50%) scale(1)}}
+@media (prefers-reduced-motion:reduce){.coach,.go{animation:none!important}.chip.no,.lvlc{animation:none}}
+@media (prefers-reduced-motion:reduce){.toast.on{animation:fade 1.2s both}.opt,.tok{transition:none}.cnum.on,.jump .r1 .face{animation:none}}
+@keyframes fade{0%,80%{opacity:1}100%{opacity:0}}
+</style>
+</head>
+<body>
+<main class="game menu one" id="game">
+<section class="side" id="s0" data-p="0"></section>
+<section class="side" id="s1" data-p="1"></section>
+<div class="mid" id="mid">
+  <div class="tools" id="tools">
+    <button class="icon snd" aria-pressed="false" aria-label="Sound"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path class="on" d="M16.5 9a4 4 0 0 1 0 6M19 6.5a7.5 7.5 0 0 1 0 11"/><path class="off" d="M16 9.5l5 5M21 9.5l-5 5"/></svg></button>
+    <button class="icon" id="pz" aria-label="Pause"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1.5"/><rect x="14" y="5" width="4" height="14" rx="1.5"/></svg></button>
+  </div>
+  <div class="track" id="track" aria-hidden="true"><span class="flag"></span><i class="lapm" style="--at:33.3%"></i><i class="lapm" style="--at:66.7%"></i><span class="tok" id="tok2" hidden></span><span class="tok" id="tok0"></span><span class="tok" id="tok1"></span></div>
+</div>
+<div class="count" id="count" hidden aria-live="assertive"><div class="lights" id="lights"><i></i><i></i><i></i></div><b class="cnum" id="cnum">3</b></div>
+<div class="veil" id="veil">
+  <section class="panel" id="startP" aria-labelledby="t1">
+    <h1 class="title" id="t1"><small id="tsmall">Number Line</small><span>Rally</span></h1>
+    <p class="lede" id="lede">Steer into the gate with the right answer. 15 questions over 3 laps, from ordering numbers up to powers.</p>
+    <p class="lbl" id="tpl">Topic</p>
+    <div class="topics" role="radiogroup" aria-labelledby="tpl">
+      <button class="tp" role="radio" data-t="dn" aria-checked="true">Directed numbers<small>Chapter 2: + − × ÷ with negatives</small></button>
+      <button class="tp" role="radio" data-t="hcf" aria-checked="false">H.C.F. and L.C.M.<small>Chapter 1: powers, primes, factors</small></button>
+    </div>
+    <p class="lbl" id="mpl">Players</p>
+    <div class="modes" role="radiogroup" aria-labelledby="mpl">
+      <button class="mode" role="radio" data-m="1" aria-checked="true"><span class="faces" id="mf1"></span><span><b>1 player</b><small>Race 5 computer karts</small></span></button>
+      <button class="mode" role="radio" data-m="2" aria-checked="false"><span class="faces" id="mf2"></span><span><b>2 players</b><small>Race a friend on one screen</small></span></button>
+    </div>
+    <p class="lbl" id="spl">Speed</p>
+    <div class="seg" role="radiogroup" aria-labelledby="spl">
+      <button role="radio" data-s="slow" aria-checked="true">Slow<small>14 to 20 s each</small></button>
+      <button role="radio" data-s="normal" aria-checked="false">Normal<small>9 to 13 s each</small></button>
+      <button role="radio" data-s="fast" aria-checked="false">Fast<small>6 to 9 s each</small></button>
+    </div>
+    <div class="row"><button class="toggle snd" aria-pressed="false">Sound off</button><button class="toggle fs">Full screen</button><button class="toggle cpuT" id="cpuT" aria-pressed="true" hidden>Computer car: on</button></div>
+    <button class="btn primary big" id="startBtn">Choose racers</button>
+    <p class="mut" id="bestLine" hidden></p>
+  </section>
+  <section class="panel" id="pauseP" hidden aria-labelledby="t2">
+    <h2 class="rt" id="t2">Paused</h2>
+    <p class="mut">The race waits for you.</p>
+    <div class="row"><button class="toggle snd" aria-pressed="false">Sound off</button><button class="toggle fs">Full screen</button></div>
+    <div class="acts"><button class="btn primary" id="resume">Resume</button><button class="btn amber" id="quit">Quit race</button></div>
+  </section>
+  <div class="res" id="resP" hidden></div>
+</div>
+</main>
+<script>/* Number Line Rally: question engine. Pure functions, no DOM, so Node can test it. */
+(() => {
+  const MI = '−';
+  const abs = Math.abs;
+  const fmt = n => (n < 0 ? MI + -n : String(n));
+  const br = n => (n < 0 ? `(${fmt(n)})` : fmt(n));
+  const show = v => (Array.isArray(v) ? v.map(fmt).join(', ') : fmt(v));
+  const rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+  const pick = a => a[Math.floor(Math.random() * a.length)];
+  const nz = (a, b) => rnd(a, b) * (Math.random() < 0.5 ? -1 : 1);
+  const sup = n => `<sup>${n}</sup>`;
+  const tail = c => `${c < 0 ? MI : '+'} ${abs(c)}`;
+  const shuffle = a => {
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  };
+  const NAMES = ['Amy', 'Ben', 'Mia', 'Leo', 'Kit', 'Sam', 'Zoe', 'Max', 'Ivy', 'Tom'];
+  const SKILLS = ['Compare', 'Add and subtract', 'Subtract a negative', 'Multiply and divide', 'Mixed'];
+  const LEVELS = ['Number line', 'Add and subtract', 'Subtract a negative', 'Multiply and divide', 'Mixed'];
+  const signs = () => pick([[-1, 1], [1, -1], [-1, -1]]);
+
+  // Each wrong answer carries the mistake that makes it.
+  const TAGS = {
+    digit: { name: 'Comparing by the digit', tip: `With negatives, a bigger digit is further left: ${MI}8 is less than ${MI}3.`, kinds: ['great', 'order'] },
+    zero: { name: 'Thinking 0 is the smallest', tip: 'Every negative number is less than 0.', kinds: ['great'] },
+    compare: { name: 'Comparing negatives', tip: 'Further right on the number line is greater.', kinds: ['great'] },
+    reverse: { name: 'Ordering the wrong way', tip: 'Least is furthest left. Start from the left end of the number line.', kinds: ['order'] },
+    sign: { name: 'Wrong sign on the answer', tip: `Ask: does the answer end below zero? Then it needs a ${MI} sign.`, kinds: ['add2', 'sub2', 'fixadd', 'add1', 'jump', 'word2', 'subneg', 'bank3', 'quiz', 'add3', 'sqbr', 'cool'] },
+    direction: { name: 'Moving the wrong way', tip: 'Adding a positive moves right. Subtracting a positive moves left.', kinds: ['sub2', 'jump', 'word2', 'bank3', 'cool'] },
+    addsizes: { name: 'Adding the sizes', tip: 'Different signs: find the difference of the sizes, then use the sign of the bigger one.', kinds: ['add1', 'fixadd'] },
+    addneg: { name: 'Adding a negative', tip: `Adding a negative moves left: 5 + (${MI}8) = 5 ${MI} 8.`, kinds: ['add2'] },
+    gap: { name: 'Finding a gap across zero', tip: 'Count to zero, then past it: add the two sizes.', kinds: ['word3', 'word2'] },
+    subneg: { name: 'Subtracting a negative', tip: `Subtracting a negative means adding: ${MI} (${MI}7) is the same as + 7.`, kinds: ['subneg', 'fixsub', 'bidmas2', 'phrase'] },
+    signrule: { name: 'Sign rule for × and ÷', tip: `Same signs give +. Different signs give ${MI}.`, kinds: ['mul', 'div', 'fixmul', 'bidmas1', 'quiz', 'cards'] },
+    wrongop: { name: 'Using the wrong operation', tip: 'Read the sign between the numbers first: × is not +, and ÷ is not −.', kinds: ['mul', 'fixmul', 'div', 'mul3', 'cards'] },
+    lefttoright: { name: 'Working left to right', tip: `Do × and ÷ before + and ${MI}.`, kinds: ['bidmas1', 'bidmas2'] },
+    power: { name: 'A negative with a power', tip: `${MI}5² means ${MI}(5 × 5) = ${MI}25. Only (${MI}5)² = 25.`, kinds: ['power'] },
+    power2: { name: 'Power as times 2', tip: '5² means 5 × 5, not 5 × 2.', kinds: ['power'] },
+    magvalue: { name: 'Magnitude and value', tip: `Magnitude is the distance from 0. Ignore the sign: ${MI}9 has magnitude 9.`, kinds: ['mag'] },
+    integer: { name: 'What an integer is', tip: `Integers are whole numbers. ${MI}3.5 is negative, but it is not an integer.`, kinds: ['integer'] },
+    zerosign: { name: 'The sign of 0', tip: '0 is neither positive nor negative.', kinds: ['integer'] },
+    meaning: { name: 'Signs for opposite meanings', tip: `Opposite meanings take opposite signs. If up is +, then down is ${MI}.`, kinds: ['meaning'] },
+    brackets: { name: 'Removing brackets', tip: `Look at the two signs that touch. Same signs give +. Different signs give ${MI}.`, kinds: ['brk', 'add3'] },
+    firstnum: { name: 'Changing the first number', tip: 'Only the two signs that touch change. The first number keeps its sign.', kinds: ['brk'] },
+    readleft: { name: 'Reading left of 0', tip: 'Left of 0 is negative. Right of 0 is positive.', kinds: ['read'] },
+    ticks: { name: 'Counting marks, not jumps', tip: 'Count the jumps from 0, not the marks. 0 itself is not a jump.', kinds: ['read'] },
+    ends: { name: 'Counting the end numbers', tip: `"Greater than ${MI}3" does not include ${MI}3. Leave out both ends.`, kinds: ['between'] },
+    zeroint: { name: 'Forgetting 0', tip: '0 is an integer too. Count it.', kinds: ['between'] },
+    fromorder: { name: 'Subtract A from B', tip: '"Subtract A from B" means B − A. Start with B.', kinds: ['phrase'] },
+    sqbrk: { name: 'Square brackets', tip: 'Work out the inside of [ ] first. Then subtract the whole result.', kinds: ['sqbr'] },
+    removeneg: { name: 'Taking away a negative', tip: `Taking away a negative raises the total: (${MI}4) × (${MI}3) = +12.`, kinds: ['cards'] },
+    count: { name: 'Counting negative signs', tip: `An even number of negatives gives +. An odd number gives ${MI}.`, kinds: ['mul3'] },
+  };
+
+
+  // Opposite meanings, in the contexts of Lesson Worksheet 2.1.
+  const MEAN = [
+    ['adding $A to an Octopus card', 'spending $B'], ['going up A floors', 'going down B floors'], ['a rise of A °C', 'a drop of B °C'],
+    ['putting $A into a bank account', 'taking out $B'], ['gaining A marks', 'losing B marks'], ['walking A m north', 'walking B m south'],
+  ];
+  // A number line inside the question. Only -5, 0 and 5 are labelled, so pupils count jumps.
+  function ruler(v, L) {
+    const X = n => 20 + (n + 8) * 25;
+    let s = `<svg viewBox="0 0 440 66" class="nl qnl" role="img" aria-label="Number line from ${MI}8 to 8 with ${L} marked"><line x1="8" y1="40" x2="432" y2="40" class="ax"/>`;
+    for (let n = -8; n <= 8; n++) {
+      const z = !n, lab = n % 5 === 0;
+      s += `<line x1="${X(n)}" y1="${40 - (z ? 9 : 6)}" x2="${X(n)}" y2="${40 + (z ? 9 : 6)}" class="${z ? 'tk0' : 'tk'}"/>`;
+      if (lab) s += `<text x="${X(n)}" y="64" class="${z ? 't0' : 'tl'}">${fmt(n)}</text>`;
+    }
+    return s + `<path d="M${X(v) - 7} 23 L${X(v) + 7} 23 L${X(v)} 32 Z" class="qa"/><text x="${X(v)}" y="20" class="ql">${L}</text></svg>`;
+  }
+  const KINDS = {
+    great: { lvl: 1, skill: 0, make() {
+      const a = rnd(1, 4), c = rnd(6, 9), m = rnd(a + 1, c - 1);
+      if (Math.random() < 0.5) {
+        const nums = shuffle([-a, -c, -m]);
+        return { text: `Which is the greatest: ${show(nums)}?`, ans: -a, wrong: [[-c, 'digit'], [-m, 'compare']], d: { mode: 'greatest', nums } };
+      }
+      const nums = shuffle([-c, -a, 0]);
+      return { text: `Which is the smallest: ${show(nums)}?`, ans: -c, wrong: [[-a, 'digit'], [0, 'zero']], d: { mode: 'smallest', nums } };
+    } },
+    order: { lvl: 1, skill: 0, make() {
+      const x = rnd(1, 9), y = rnd(1, 9);
+      if (x === y) return null;
+      const p = Math.random() < 0.3 ? 0 : rnd(1, 9), desc = Math.random() < 0.3;
+      const nums = shuffle([-x, -y, p]);
+      const asc = [...nums].sort((u, v) => u - v);
+      const byDigit = nums.filter(n => n < 0).sort((u, v) => v - u); // the mistake: -3 before -6
+      if (!desc) return { text: `Order from least to greatest: ${show(nums)}`, ans: asc, wrong: [[[...asc].reverse(), 'reverse'], [[...byDigit, p], 'digit']], d: { nums, desc } };
+      return { text: `Order from greatest to least: ${show(nums)}`, ans: [...asc].reverse(), wrong: [[asc, 'reverse'], [[p, ...byDigit.reverse()], 'digit']], d: { nums, desc } };
+    } },
+    jump: { lvl: 1, skill: 1, make() {
+      const s = nz(1, 8), m = rnd(abs(s) + 1, abs(s) + 7), right = s < 0, mv = right ? m : -m, end = s + mv;
+      return { text: `Start at ${fmt(s)}. Jump ${m} to the ${right ? 'right' : 'left'}. Where do you land?`, ans: end, wrong: [[s - mv, 'direction'], [-end, 'sign']], d: { s, m: mv } };
+    } },
+    add1: { lvl: 1, skill: 1, make() {
+      const a = -rnd(2, 9), b = rnd(2, 12), e = a + b;
+      if (!e) return null;
+      return { text: `${fmt(a)} + ${b} = ?`, ans: e, wrong: [[-e, 'sign'], [a - b, 'addsizes']], d: { a, b, op: '+' } };
+    } },
+    add2: { lvl: 2, skill: 1, make() {
+      const a = nz(2, 12), c = rnd(2, 15), e = a - c;
+      if (!e) return null;
+      return { text: `${fmt(a)} + ${br(-c)} = ?`, ans: e, wrong: [[a + c, 'addneg'], [-e, 'sign']], d: { a, b: -c, op: '+' } };
+    } },
+    sub2: { lvl: 2, skill: 1, make() {
+      const a = nz(2, 15), c = rnd(2, 15);
+      if (a > 0 && c <= a) return null;
+      const e = a - c;
+      return { text: `${fmt(a)} ${MI} ${c} = ?`, ans: e, wrong: [[a + c, 'direction'], [-e, 'sign']], d: { a, b: c, op: MI } };
+    } },
+    fixadd: { lvl: 2, skill: 1, long: 1, make() {
+      const a = nz(2, 12), b = -Math.sign(a) * rnd(2, 14), e = a + b;
+      if (!e) return null;
+      const w = [[-e, 'sign'], [Math.sign(e) * (abs(a) + abs(b)), 'addsizes']], said = pick(w)[0], name = pick(NAMES);
+      return { text: `${name} says ${fmt(a)} + ${br(b)} = ${fmt(said)}. What is the correct answer?`, ans: e, wrong: w, d: { a, b, op: '+', name, said } };
+    } },
+    word2: { lvl: 2, skill: 1, long: 1, make() {
+      const v = pick(['temp', 'diver', 'lift', 'gap']);
+      if (v === 'temp') {
+        const t = rnd(1, 8), f = rnd(t + 1, t + 9);
+        return { text: `It is ${t} °C. The temperature falls by ${f} °C. What is the new temperature?`, ans: t - f, wrong: [[t + f, 'direction'], [f - t, 'sign']], d: { v, a: t, b: f, op: MI } };
+      }
+      if (v === 'diver') {
+        const p = rnd(6, 20), u = rnd(2, p - 1);
+        return { text: `A diver is at ${fmt(-p)} m. She swims up ${u} m. Where is she now?`, ans: u - p, wrong: [[-p - u, 'direction'], [p - u, 'sign']], d: { v, a: -p, b: u, op: '+' } };
+      }
+      if (v === 'lift') {
+        const f = rnd(1, 4), u = rnd(f + 1, f + 6);
+        return { text: `A lift is at floor ${fmt(-f)}. It goes up ${u} floors. Which floor is it on now?`, ans: u - f, wrong: [[-f - u, 'direction'], [f - u, 'sign']], d: { v, a: -f, b: u, op: '+' } };
+      }
+      const hi = rnd(3, 15), lo = rnd(2, 12);
+      if (hi === lo) return null;
+      return { text: `A gull flies ${hi} m above sea level. A fish swims ${lo} m below sea level. How far apart are they?`, ans: hi + lo, wrong: [[abs(hi - lo), 'gap'], [-(hi + lo), 'sign']], d: { v, hi, lo: -lo } };
+    } },
+    subneg: { lvl: 3, skill: 2, make() {
+      const a = nz(2, 15), c = rnd(2, 12), e = a + c;
+      if (!e) return null;
+      return { text: `${fmt(a)} ${MI} ${br(-c)} = ?`, ans: e, wrong: [[a - c, 'subneg'], [-e, 'sign']], d: { a, b: -c, op: MI } };
+    } },
+    fixsub: { lvl: 3, skill: 2, long: 1, make() {
+      const a = nz(2, 12), c = rnd(2, 12), e = a + c;
+      if (!e) return null;
+      const w = [[a - c, 'subneg'], [-e, 'sign']], said = (Math.random() < 0.7 ? w[0] : w[1])[0], name = pick(NAMES);
+      return { text: `${name} says ${fmt(a)} ${MI} ${br(-c)} = ${fmt(said)}. What is the correct answer?`, ans: e, wrong: w, d: { a, b: -c, op: MI, name, said } };
+    } },
+    word3: { lvl: 3, skill: 2, long: 1, make() {
+      const lo = -rnd(2, 12), hi = rnd(1, 10);
+      if (hi === -lo) return null;
+      const v = Math.random() < 0.4 ? 'cliff' : 'rise';
+      const text = v === 'cliff'
+        ? `The top of a cliff is ${hi} m above sea level. The sea bed is at ${fmt(lo)} m. How much higher is the cliff top?`
+        : `At 6 am it was ${fmt(lo)} °C. At noon it was ${hi} °C. How many degrees did it rise?`;
+      return { text, ans: hi - lo, wrong: [[abs(hi + lo), 'gap'], [lo - hi, 'sign']], d: { v, hi, lo } };
+    } },
+    mul: { lvl: 4, skill: 3, make() {
+      const [sx, sy] = signs(), x = sx * rnd(2, 9), y = sy * rnd(2, 9);
+      return { text: `${br(x)} × ${br(y)} = ?`, ans: x * y, wrong: [[-x * y, 'signrule'], [x + y, 'wrongop']], d: { x, y, op: '×' } };
+    } },
+    div: { lvl: 4, skill: 3, make() {
+      const [sx, sy] = signs(), y = sy * rnd(2, 9), q = sx * sy * rnd(2, 9), x = q * y;
+      return { text: `${br(x)} ÷ ${br(y)} = ?`, ans: q, wrong: [[-q, 'signrule'], [x - y, 'wrongop']], d: { x, y, op: '÷' } };
+    } },
+    fixmul: { lvl: 4, skill: 3, long: 1, make() {
+      const [sx, sy] = signs(), x = sx * rnd(2, 9), y = sy * rnd(2, 9), p = x * y, name = pick(NAMES);
+      return { text: `${name} says ${br(x)} × ${br(y)} = ${fmt(-p)}. What is the correct answer?`, ans: p, wrong: [[-p, 'signrule'], [x + y, 'wrongop']], d: { x, y, op: '×', name, said: -p } };
+    } },
+    bidmas1: { lvl: 5, skill: 4, long: 1, make() {
+      const p = nz(1, 9), q = nz(2, 6), r = nz(2, 6);
+      if (q > 0 && r > 0) return null;
+      const plus = Math.random() < 0.6, pr = q * r;
+      const ans = plus ? p + pr : p - pr, ltr = plus ? (p + q) * r : (p - q) * r, sw = plus ? p - pr : p + pr;
+      return { text: `${fmt(p)} ${plus ? '+' : MI} ${br(q)} × ${br(r)} = ?`, ans, wrong: [[ltr, 'lefttoright'], [sw, !plus && pr < 0 ? 'subneg' : 'signrule']], d: { p, q, r, plus } };
+    } },
+    bidmas2: { lvl: 5, skill: 4, long: 1, make() {
+      const r = nz(2, 6), m = nz(2, 6), n = nz(1, 5), q = m * r, p = (m + n) * r;
+      if (!p || abs(p) > 40) return null;
+      return { text: `${fmt(p)} ${MI} ${br(q)} ÷ ${br(r)} = ?`, ans: p - m, wrong: [[n, 'lefttoright'], [p + m, m < 0 ? 'subneg' : 'sign']], d: { p, q, r, m } };
+    } },
+    read: { lvl: 1, skill: 0, make() {
+      const m = pick([1, 2, 3, 6, 7]), v = Math.random() < 0.65 ? -m : m, L = pick(['A', 'B', 'P', 'Q', 'R']);
+      return { text: `What number is at ${L}?${ruler(v, L)}`, ans: v, wrong: [[-v, 'readleft'], [v < 0 ? v - 1 : v + 1, 'ticks']], d: { v, L } };
+    } },
+    between: { lvl: 1, skill: 0, make() {
+      const a = -rnd(1, 5), b = rnd(1, 6), n = b - a - 1;
+      return { text: `How many integers are greater than ${fmt(a)} but less than ${b}?`, ans: n, wrong: [[n + 2, 'ends'], [n - 1, 'zeroint']], d: { a, b } };
+    } },
+    mag: { lvl: 1, skill: 0, make() {
+      const c = rnd(6, 12), p = rnd(2, c - 1), m = rnd(1, p - 1), big = Math.random() < 0.5;
+      if (big) return { text: `Which number has the greatest magnitude: ${show(shuffle([-c, p, -m]))}?`, ans: -c, wrong: [[p, 'magvalue'], [-m, 'magvalue']], d: { big, nums: [-c, p, -m] } };
+      const s = rnd(1, 3), q2 = rnd(s + 2, 9), n = -rnd(s + 1, 9);
+      return { text: `Which number has the smallest magnitude: ${show(shuffle([-s, n, q2]))}?`, ans: -s, wrong: [[n, 'magvalue'], [q2, 'magvalue']], d: { big, nums: [-s, n, q2] } };
+    } },
+    integer: { lvl: 1, skill: 0, make() {
+      const n = rnd(2, 9), h = rnd(1, 9) + 0.5;
+      if (h === n + 0.5 || h === n - 0.5) return null;
+      return { text: `Which of these is a negative integer: ${show(shuffle([-h, 0, -n]))}?`, ans: -n, wrong: [[-h, 'integer'], [0, 'zerosign']], d: { nums: [-h, 0, -n] } };
+    } },
+    meaning: { lvl: 1, skill: 0, plus: 1, make() {
+      const [pos, neg] = pick(MEAN), a = rnd(3, 60), b = rnd(2, 40), flip = Math.random() < 0.35;
+      if (a === b) return null;
+      const say = (s, n) => s.replace(/A|B/, n), given = flip ? say(neg, a) : say(pos, a), asked = flip ? say(pos, b) : say(neg, b);
+      const sg = flip ? -1 : 1;
+      return { text: `If ${given} is written as ${sg > 0 ? '+' : MI}${a}, how do you write ${asked}?`, ans: -sg * b, wrong: [[sg * b, 'meaning'], [-sg * a, 'meaning']], d: { given, asked, a, b, sg } };
+    } },
+    brk: { lvl: 3, skill: 2, make() {
+      const a = nz(1, 9), b = rnd(2, 9), op = pick(['+', MI]), inner = pick([1, -1]), same = (op === '+') === (inner > 0);
+      const ex = (x, o) => `${fmt(x)} ${o} ${b}`;
+      return { text: `Which is the same as ${fmt(a)} ${op} (${inner > 0 ? '+' : MI}${b})?`, ans: ex(a, same ? '+' : MI), wrong: [[ex(a, same ? MI : '+'), 'brackets'], [ex(-a, same ? '+' : MI), 'firstnum']], d: { a, b, op, inner, same } };
+    } },
+    bank3: { lvl: 2, skill: 1, long: 1, plus: 1, make() {
+      const x = -rnd(2, 7) * 10, y = -rnd(1, 6) * 5, z = rnd(4, 9) * 10, t = x + y + z;
+      if (!t) return null;
+      const v = pick(['bank', 'dolphins', 'temp', 'lift']), sg = n => (n < 0 ? MI : '+');
+      if (v === 'lift') {
+        const u = rnd(3, 9), dn = rnd(u + 1, u + 7), u2 = rnd(2, 6), end = u - dn + u2;
+        if (!end) return null;
+        return { text: `A lift starts at G/F (0). It goes up ${u} floors, then down ${dn} floors, then up ${u2} floors. Which floor is it on now? (B1 is ${MI}1.)`, ans: end, wrong: [[-end, 'sign'], [u - dn - u2, 'direction']], d: { v, x: u, y: -dn, z: u2 } };
+      }
+      const f = n => (v === 'bank' ? `${sg(n)}$${abs(n)}` : `${sg(n)}${abs(n)}`);
+      const text = v === 'bank' ? `A bank balance changes by ${f(x)}, ${f(y)} and ${f(z)} in three months. What is the overall change, in $?`
+        : v === 'dolphins' ? `The number of dolphins in a marine park changes by ${f(x)}, ${f(y)} and ${f(z)} in three months. What is the overall change?`
+        : `The temperature changes by ${f(x)} °C, ${f(y)} °C and ${f(z)} °C in three hours. What is the overall change, in °C?`;
+      return { text, ans: t, wrong: [[-t, 'sign'], [x + y - z, 'direction']], d: { v, x, y, z } };
+    } },
+    add3: { lvl: 3, skill: 2, long: 1, make() {
+      const a = nz(2, 12), b = nz(2, 12), c = nz(2, 12), o1 = pick(['+', MI]), o2 = pick(['+', MI]);
+      const s = o => (o === '+' ? 1 : -1), pb = n => `(${n < 0 ? MI : '+'}${abs(n)})`;
+      const ans = a + s(o1) * b + s(o2) * c, slip = a + s(o1) * abs(b) + s(o2) * abs(c);
+      if (!ans || slip === ans) return null;
+      return { text: `${pb(a)} ${o1} ${pb(b)} ${o2} ${pb(c)} = ?`, ans, wrong: [[slip, 'brackets'], [-ans, 'sign']], d: { a, b, c, o1, o2 } };
+    } },
+    phrase: { lvl: 3, skill: 2, make() {
+      const x = Math.random() < 0.75 ? -rnd(2, 12) : rnd(2, 12), y = nz(2, 15), ans = y - x;
+      if (!ans || abs(x) === abs(y)) return null;
+      return { text: `Subtract ${fmt(x)} from ${fmt(y)}. What do you get?`, ans, wrong: [[x - y, 'fromorder'], [x < 0 ? y + x : -ans, x < 0 ? 'subneg' : 'sign']], d: { x, y } };
+    } },
+    cards: { lvl: 4, skill: 3, plus: 1, make() {
+      const p = rnd(2, 6), r = rnd(2, 5), n = rnd(2, 6), name = pick(NAMES), give = Math.random() < 0.6, red = give ? Math.random() < 0.75 : Math.random() < 0.5;
+      const val = red ? -r : p, cnt = give ? -n : n, ans = cnt * val, slip = cnt + val;
+      if (abs(slip) === abs(ans) || !slip) return null;
+      return { text: `A blue card scores +${p}. A red card scores ${MI}${r}. ${name} ${give ? 'gives away' : 'picks up'} ${n} ${red ? 'red' : 'blue'} cards. How does the total score change?`, ans, wrong: [[-ans, give && red ? 'removeneg' : 'signrule'], [slip, 'wrongop']], d: { p, r, n, name, give, red, val, cnt } };
+    } },
+    mul3: { lvl: 4, skill: 3, make() {
+      const k = pick([1, 2, 2, 3]), vals = shuffle([...Array(k)].map(() => -rnd(1, 5)).concat([...Array(3 - k)].map(() => rnd(2, 5))));
+      const [x, y, z] = vals, p = x * y * z, s = x + y + z;
+      if (s === p || s === -p || abs(p) < 4) return null;
+      return { text: `${br(x)} × ${br(y)} × ${br(z)} = ?`, ans: p, wrong: [[-p, 'count'], [s, 'wrongop']], d: { x, y, z, k } };
+    } },
+    quiz: { lvl: 5, skill: 4, long: 1, make() {
+      const a = rnd(3, 5), b = rnd(1, 4), r = rnd(2, 7), w = rnd(1, 6), t = r * a - w * b, name = pick(NAMES);
+      if (!t) return null;
+      return { text: `In a quiz, a right answer scores +${a} and a wrong answer scores ${MI}${b}. ${name} gets ${r} right and ${w} wrong. What is the total score?`, ans: t, wrong: [[r * a + w * b, 'signrule'], [-t, 'sign']], d: { a, b, r, w, name } };
+    } },
+    sqbr: { lvl: 5, skill: 4, make() {
+      const a = nz(2, 12), b = nz(2, 9), c = -rnd(2, 9), inner = b - c, ans = a - inner, slip = a - b - c;
+      if (!ans || slip === -ans) return null;
+      return { text: `${fmt(a)} ${MI} [${fmt(b)} ${MI} (${fmt(c)})] = ?`, ans, wrong: [[slip, 'sqbrk'], [-ans, 'sign']], d: { a, b, c, inner } };
+    } },
+    cool: { lvl: 5, skill: 4, long: 1, make() {
+      const v = pick(['drink', 'drink', 'diver']), r = rnd(3, 6), t = rnd(3, 8);
+      const s = v === 'drink' ? rnd(6, 24) : -rnd(2, 10), ans = s - t * r;
+      if (!ans || abs(ans) > 50 || (v === 'drink' && ans > 0 && Math.random() < 0.7)) return null;
+      const text = v === 'drink' ? `A drink at ${s} °C goes into a freezer. It cools by ${r} °C every minute. What is its temperature after ${t} minutes?`
+        : `A diver is at ${fmt(s)} m. She goes down ${r} m every minute. Where is she after ${t} minutes?`;
+      return { text, ans, wrong: [[s + t * r, 'direction'], [-ans, 'sign']], d: { v, s, r, t } };
+    } },
+    power: { lvl: 5, skill: 4, long: 1, make() {
+      const cube = Math.random() < 0.25, n = cube ? 3 : 2, a = cube ? rnd(2, 3) : rnd(2, 7), brk = cube || Math.random() < 0.5, c = nz(1, 9);
+      const base = brk && n === 2 ? a ** n : -(a ** n);
+      const head = brk ? `(${fmt(-a)})${sup(n)}` : `${MI}${a}${sup(n)}`;
+      return { text: `${head} ${tail(c)} = ?`, ans: base + c, wrong: [[-base + c, 'power'], [-n * a + c, 'power2']], d: { a, n, brk, c, base, head } };
+    } },
+  };
+
+
+  // A full race: 3 questions per level, easy to hard. Level 1 has one of each kind,
+  // so it is never all ordering.
+  // Level 1 mixes comparing, the meaning of signs, and a first move on the number line.
+  const LADDER = [null, ['add2', 'sub2', 'fixadd', 'word2', 'bank3'], ['subneg', 'subneg', 'fixsub', 'word3', 'brk', 'add3', 'phrase'], ['mul', 'div', 'fixmul', 'mul3', 'cards'], ['bidmas1', 'bidmas2', 'power', 'quiz', 'sqbr', 'cool']];
+  function race() {
+    const kinds = shuffle([pick(['great', 'order', 'read']), pick(['mag', 'integer', 'meaning', 'between']), pick(['jump', 'add1'])]);
+    for (let l = 1; l < 5; l++) kinds.push(...shuffle([...LADDER[l]]).slice(0, 3));
+    return kinds.map(k => build(k));
+  }
+
+  // Practice: questions whose wrong answers include the player's own mistakes,
+  // most common first, starting with the kind of question where it happened.
+
+
+  // Shared by every topic: build one question, a practice set from a player's mistakes, and a summary.
+  function kit(KINDS, TAGS, SKILLS) {
+    function build(kind, focus) {
+      const K = KINDS[kind];
+      for (let t = 0; t < 600; t++) {
+        const r = K.make();
+        if (!r) continue;
+        const all = [[r.ans, null], ...r.wrong];
+        if (new Set(all.map(o => show(o[0]))).size < 3) continue;
+        if (focus && !r.wrong.some(o => o[1] === focus)) continue;
+        const opts = shuffle(all.map(([v, tag]) => ({ v, t: K.plus && typeof v === 'number' && v > 0 ? '+' + v : show(v), tag })));
+        return { kind, lvl: K.lvl, skill: K.skill, long: !!K.long, text: r.text, opts, ans: opts.findIndex(o => o.tag === null), d: r.d, focus: focus || null };
+      }
+      throw new Error(`No ${kind} question for ${focus}`);
+    }
+    function practice(log, N = 10) {
+      const cnt = {}, seen = {};
+      for (const e of log) {
+        if (e.ok || !e.tag) continue;
+        cnt[e.tag] = (cnt[e.tag] || 0) + 1;
+        const s = (seen[e.tag] = seen[e.tag] || []);
+        if (!s.includes(e.kind)) s.push(e.kind);
+      }
+      const tags = Object.keys(cnt).sort((a, b) => cnt[b] - cnt[a]).slice(0, N);
+      if (!tags.length) return null;
+      const tot = tags.reduce((s, t) => s + cnt[t], 0);
+      const left = tags.map(t => ({ t, n: Math.max(1, Math.round((N * cnt[t]) / tot)) }));
+      let sum = left.reduce((s, x) => s + x.n, 0);
+      while (sum > N) {
+        const x = [...left].reverse().find(y => y.n > 1);
+        if (!x) break;
+        x.n--; sum--;
+      }
+      while (sum < N) { left[0].n++; sum++; }
+      const kinds = {}, idx = {};
+      for (const t of tags) { kinds[t] = [...seen[t], ...TAGS[t].kinds.filter(k => !seen[t].includes(k))]; idx[t] = 0; }
+      const most = live => live.reduce((b, x) => (x.n > b.n ? x : b));
+      const out = [];
+      let lastT = null, runT = 0;
+      while (out.length < N) {
+        const live = left.filter(x => x.n > 0);
+        if (!live.length) break;
+        let best = most(live);
+        if (best.t === lastT && runT >= 2) {
+          const alt = live.filter(x => x.t !== lastT);
+          if (alt.length) best = most(alt);
+        }
+        best.n--;
+        runT = best.t === lastT ? runT + 1 : 1;
+        lastT = best.t;
+        const ks = kinds[best.t], p1 = out[out.length - 1], p2 = out[out.length - 2];
+        const third = k => !!(p1 && p2 && p1.kind === k && p2.kind === k); // never three of one kind in a row
+        let kind = null;
+        for (let j = 0; j < ks.length; j++) {
+          const k = ks[(idx[best.t] + j) % ks.length];
+          if (!third(k)) { kind = k; idx[best.t] = (idx[best.t] + j + 1) % ks.length; break; }
+        }
+        if (kind) out.push(build(kind, best.t));
+        else {
+          const sk = KINDS[ks[0]].skill;
+          out.push(build(pick(Object.keys(KINDS).filter(k => KINDS[k].skill === sk && !third(k)))));
+          best.n++;
+        }
+      }
+      return out;
+    }
+    function summary(log) {
+      const skills = SKILLS.map(name => ({ name, right: 0, total: 0 }));
+      const cnt = {};
+      for (const e of log) {
+        const s = skills[e.skill];
+        s.total++;
+        if (e.ok) s.right++;
+        else if (e.tag) cnt[e.tag] = (cnt[e.tag] || 0) + 1;
+      }
+      const top = Object.keys(cnt).sort((a, b) => cnt[b] - cnt[a]).slice(0, 3)
+        .map(t => ({ tag: t, n: cnt[t], name: TAGS[t].name, tip: TAGS[t].tip }));
+      return { right: log.filter(e => e.ok).length, total: log.length, skills: skills.filter(s => s.total), top };
+    }
+    return { build, practice, summary };
+  }
+  const { build, practice, summary } = kit(KINDS, TAGS, SKILLS);
+
+  // Number line as an SVG string. 0 is always labelled.
+  let uid = 0;
+  function numberLine(o) {
+    const dots = o.dots || [], gaps = o.gaps || [], j = o.jump;
+    const vals = [0, ...dots.map(d => d.v)];
+    if (j) vals.push(j.from, j.to);
+    gaps.forEach(g => vals.push(g.from, g.to));
+    let lo = Math.min(...vals), hi = Math.max(...vals);
+    const raw = Math.max(hi - lo, 6);
+    const step = raw <= 14 ? 1 : raw <= 30 ? 2 : raw <= 70 ? 5 : 10;
+    lo = Math.floor((lo - step) / step) * step;
+    hi = Math.ceil((hi + step) / step) * step;
+    const Wd = 440, L = 20, R = Wd - 20, Yl = o.car ? 92 : 64, Hv = o.car ? 150 : 122, id = 'ah' + ++uid;
+    const X = v => +(L + ((v - lo) * (R - L)) / (hi - lo)).toFixed(1);
+    const every = (hi - lo) / step > 14 ? 2 : 1;
+    let topY = 0, s = `<svg viewBox="__VB__" class="nl${o.car ? ' tall' : ''}" role="img" aria-label="Number line"><defs><marker id="${id}" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" class="ahd"/></marker></defs>`;
+    s += `<line x1="${L - 12}" y1="${Yl}" x2="${R + 12}" y2="${Yl}" class="ax"/>`;
+    for (let v = lo, i = 0; v <= hi; v += step, i++) {
+      const x = X(v), z = v === 0;
+      s += `<line x1="${x}" y1="${Yl - (z ? 10 : 6)}" x2="${x}" y2="${Yl + (z ? 10 : 6)}" class="${z ? 'tk0' : 'tk'}"/>`;
+      if (z || i % every === 0) s += `<text x="${x}" y="${Yl + 27}" class="${z ? 't0' : 'tl'}">${fmt(v)}</text>`;
+    }
+    const arc = (a, b, label, cls) => {
+      const x1 = X(a), x2 = X(b), h = Math.min(36, 14 + abs(x2 - x1) * 0.12), xm = (x1 + x2) / 2, y0 = Yl - (o.car ? 44 : 9);
+      topY = Math.min(topY, y0 - h - 7 - 18);
+      return `<path d="M${x1} ${y0} Q${xm} ${y0 - 2 * h} ${x2} ${y0}" class="${cls}" marker-end="url(#${id})"/><text x="${xm}" y="${y0 - h - 7}" class="${cls}l">${label}</text>`;
+    };
+    gaps.forEach(g => { s += arc(g.from, g.to, g.label, 'gp'); });
+    if (j) s += arc(j.from, j.to, j.label, 'jp');
+    const labs = dots.map(d => ({ x: X(d.v), d })).sort((a, b) => a.x - b.x);
+    for (let i = 1; i < labs.length; i++) if (labs[i].x - labs[i - 1].x < 26) labs[i].lx = (labs[i - 1].lx || labs[i - 1].x) + 26;
+    labs.forEach(l => { s += `<circle cx="${l.x}" cy="${Yl}" r="7" class="d-${l.d.c}"/><text x="${l.lx || l.x}" y="${Yl + 50}" class="dl d-${l.d.c}">${fmt(l.d.v)}</text>`; });
+    if (o.car) {
+      const c = o.car, x1 = X(c.from), x2 = X(c.to), dur = (1.6 + Math.min(1.6, abs(x2 - x1) / 220)).toFixed(2);
+      s += `<g class="car" transform="translate(${x1} 0)"><animateTransform attributeName="transform" type="translate" values="${x1} 0;${x1} 0;${x2} 0" keyTimes="0;0.4;1" dur="${dur}s" begin="0.3s" fill="freeze"/>`
+        + `<g transform="translate(0 ${Yl - 8}) scale(${c.face < 0 ? -1.3 : 1.3} 1.3)"><rect x="-13" y="-18" width="22" height="12" rx="4" class="kb"/><path d="M8 -17 L17 -10 L8 -7 Z" class="kb"/>`
+        + `<circle cx="-4" cy="-22" r="5.5" class="kh"/><circle cx="-8" cy="-4.5" r="4.5" class="kw"/><circle cx="6" cy="-4.5" r="4.5" class="kw"/></g></g>`;
+    }
+    return s.replace('__VB__', `0 ${topY} ${Wd} ${Hv - topY}`) + '</svg>';
+  }
+
+  const rule = (x, op, y, r) => {
+    const w = n => `<b class="${n < 0 ? 'neg' : 'pos'}">${n < 0 ? 'negative' : 'positive'}</b>`;
+    return `<p class="rule">${w(x)} ${op} ${w(y)} = ${w(r)}</p>`;
+  };
+  // Pictorial for order of operations: the part done first sits in a box with its value under it.
+  const boxed = (before, inner, note, after, then) =>
+    `<p class="grp">${before ? `<span>${before}</span>` : ''}<span class="box"><span>${inner}</span><small>${note}</small></span>${after ? `<span>${after}</span>` : ''}</p>${then.map(t => `<p class="then">${t}</p>`).join('')}`;
+
+  // Feedback for the option the player chose: why (matches the mistake),
+  // then Concrete, Pictorial and Abstract.
+  function explain(q, ci) {
+    const o = q.opts[ci], tag = o.tag, d = q.d, ans = q.opts[q.ans].v, k = q.kind;
+    const out = { why: '', concrete: '', pictorial: '', abstract: '', fix: 'Your turn: tap the right answer.' };
+    const say = t => { out.why += t; };
+    if (d.said !== undefined && o.v === d.said) say(`That is ${d.name}'s answer. `);
+    if (k === 'great') {
+      const g = d.mode === 'greatest', negs = d.nums.filter(v => v < 0).sort((a, b) => b - a);
+      if (tag === 'digit') say(g ? `${fmt(o.v)} has the bigger digit, but it is further left. Further right is greater.` : `${fmt(o.v)} has the smaller digit, but ${fmt(ans)} is further left. Further left is smaller.`);
+      else if (tag === 'zero') say(`Every negative number is less than 0. ${fmt(ans)} is the furthest left.`);
+      else if (tag === 'compare') say(`${fmt(o.v)} is left of ${fmt(ans)} on the number line, so it is smaller.`);
+      else say(g ? `${fmt(ans)} is the furthest right, so it is the greatest.` : `${fmt(ans)} is the furthest left, so it is the smallest.`);
+      out.concrete = g ? `Think of temperatures: ${fmt(ans)} °C is warmer than ${fmt(negs[negs.length - 1])} °C.` : `Think of temperatures: ${fmt(ans)} °C is colder than ${fmt(negs[0])} °C.`;
+      out.pictorial = numberLine({ dots: d.nums.map(v => ({ v, c: v === ans ? 'ok' : v === o.v && tag ? 'bad' : 'plain' })) });
+      out.abstract = `${g ? 'Greatest' : 'Smallest'}: ${fmt(ans)}`;
+    } else if (k === 'order') {
+      const negs = d.nums.filter(v => v < 0).sort((a, b) => b - a);
+      if (tag === 'reverse') say(d.desc ? 'Greatest is furthest right. Start from the right end of the number line.' : 'Least is furthest left. Start from the left end of the number line.');
+      else if (tag === 'digit') say(`${fmt(negs[1])} has the bigger digit, but it is further left. So ${fmt(negs[1])} is less than ${fmt(negs[0])}.`);
+      else say(d.desc ? 'Read the number line from right to left.' : 'Read the number line from left to right.');
+      out.concrete = `Think of temperatures: ${fmt(negs[1])} °C is colder than ${fmt(negs[0])} °C.`;
+      out.pictorial = numberLine({ dots: d.nums.map(v => ({ v, c: 'start' })) });
+      out.abstract = `${d.desc ? 'Greatest to least' : 'Least to greatest'}: ${show(ans)}`;
+    } else if (k === 'jump') {
+      const end = d.s + d.m, op = d.m > 0 ? '+' : MI;
+      if (tag === 'direction') say(`Jumping ${d.m > 0 ? 'right' : 'left'} means you ${d.m > 0 ? 'add' : 'subtract'}: ${fmt(d.s)} ${op} ${abs(d.m)}.`);
+      else say(end > 0 ? 'You land above zero, so the answer is positive.' : 'You land below zero, so the answer is negative.');
+      out.concrete = `Think of a lift: start at floor ${fmt(d.s)} and go ${d.m > 0 ? 'up' : 'down'} ${abs(d.m)} floors.`;
+      out.pictorial = numberLine({ dots: [{ v: d.s, c: 'start' }, { v: end, c: 'ok' }, ...(tag ? [{ v: o.v, c: 'bad' }] : [])], jump: { from: d.s, to: end, label: op + abs(d.m) }, car: { from: d.s, to: end, face: d.m > 0 ? 1 : -1 } });
+      out.fix = 'Where does the kart stop? Tap the answer.';
+      out.abstract = `${fmt(d.s)} ${op} ${abs(d.m)} = ${fmt(end)}`;
+    } else if ((k === 'word2' && d.v === 'gap') || k === 'word3') {
+      const gap = d.hi - d.lo;
+      if (tag === 'gap') {
+        if (k === 'word2') say(`You worked out ${d.hi} ${MI} ${abs(d.lo)}. The fish is below zero, so count down to zero, then past it: ${d.hi} + ${abs(d.lo)} = ${gap}.`);
+        else say(`From ${fmt(d.lo)} up to 0 is ${abs(d.lo)}. From 0 up to ${d.hi} is ${d.hi} more. ${abs(d.lo)} + ${d.hi} = ${gap}.`);
+      } else if (tag === 'sign') say(k === 'word2' ? 'A distance is never negative.' : d.v === 'rise' ? 'It went up, so the rise is positive.' : 'The cliff top is higher, so the answer is positive.');
+      else say('Count to zero, then past it.');
+      out.pictorial = numberLine({ dots: [{ v: d.lo, c: 'start' }, { v: d.hi, c: 'start' }], gaps: [{ from: d.lo, to: 0, label: String(abs(d.lo)) }, { from: 0, to: d.hi, label: String(d.hi) }] });
+      out.abstract = `${d.hi} ${MI} ${br(d.lo)} = ${d.hi} + ${abs(d.lo)} = ${gap}`;
+    } else if (['add1', 'add2', 'sub2', 'fixadd', 'subneg', 'fixsub', 'word2'].includes(k)) {
+      const move = d.op === '+' ? d.b : -d.b, end = d.a + move;
+      if (tag === 'sign') {
+        if (d.v === 'diver') say('She is still below sea level, so the answer is negative.');
+        else if (d.v === 'lift') say('The lift ends above floor 0, so the answer is positive.');
+        else say(end < 0 ? 'The jump ends below zero, so the answer is negative.' : 'The jump ends above zero, so the answer is positive.');
+      } else if (tag === 'direction') {
+        if (d.v === 'temp') say(`Falls means go down: ${d.a} ${MI} ${d.b}.`);
+        else if (d.v === 'diver') say(`Swims up means go up: ${fmt(d.a)} + ${d.b}.`);
+        else if (d.v === 'lift') say(`Goes up means add: ${fmt(d.a)} + ${d.b}.`);
+        else say(`Subtracting ${d.b} moves ${d.b} to the left, not the right.`);
+      } else if (tag === 'addsizes') say(`The signs are different, so do not add ${abs(d.a)} and ${abs(d.b)}. Find the difference: ${Math.max(abs(d.a), abs(d.b))} ${MI} ${Math.min(abs(d.a), abs(d.b))} = ${abs(end)}.`);
+      else if (tag === 'addneg') say(`Adding a negative moves left: ${fmt(d.a)} + ${br(d.b)} = ${fmt(d.a)} ${MI} ${abs(d.b)}.`);
+      else if (tag === 'subneg') say(`Subtracting a negative means adding: ${fmt(d.a)} ${MI} ${br(d.b)} = ${fmt(d.a)} + ${abs(d.b)}.`);
+      else say('Follow the jump on the number line.');
+      const isSubNeg = d.op === MI && d.b < 0, isAddNeg = d.op === '+' && d.b < 0;
+      if (!d.v) out.concrete = `<b>Kart model.</b> Start at ${fmt(d.a)}. ${d.op === '+' ? 'Add, so face right' : 'Subtract, so face left'}. ${d.b < 0 ? `${br(d.b)} is negative, so drive <b>backwards</b> ${abs(d.b)}` : `${d.b} is positive, so drive forwards ${d.b}`}. Watch where it stops.`;
+      out.fix = 'Where does the kart stop? Tap the answer.';
+      const far = tag && abs(o.v - end) <= 30 && o.v !== d.a;
+      out.pictorial = numberLine({ dots: [{ v: d.a, c: 'start' }, { v: end, c: 'ok' }, ...(far ? [{ v: o.v, c: 'bad' }] : [])], jump: { from: d.a, to: end, label: (move > 0 ? '+' : MI) + abs(move) }, car: { from: d.a, to: end, face: d.op === '+' ? 1 : -1 } });
+      const mid = isSubNeg ? ` = ${fmt(d.a)} + ${abs(d.b)}` : isAddNeg ? ` = ${fmt(d.a)} ${MI} ${abs(d.b)}` : '';
+      out.abstract = `${fmt(d.a)} ${d.op} ${br(d.b)}${mid} = ${fmt(end)}`;
+    } else if (k === 'mul' || k === 'div' || k === 'fixmul') {
+      const { x, y, op } = d, r = op === '×' ? x * y : x / y, same = (x < 0) === (y < 0);
+      if (tag === 'wrongop') say(op === '×' ? `× means multiply, not add. ${abs(x)} × ${abs(y)} = ${abs(r)}, then use the sign rule.` : `÷ means divide, not subtract. ${abs(x)} ÷ ${abs(y)} = ${abs(r)}, then use the sign rule.`);
+      else say(same ? 'Same signs give a positive answer.' : 'Different signs give a negative answer.');
+      const pos = x > 0 ? x : y, neg = x > 0 ? y : x;
+      if (op === '×' && !same && pos <= 5) out.concrete = `Think: ${pos} lots of ${br(neg)} is ${Array(pos).fill(br(neg)).join(' + ')} = ${fmt(r)}.`;
+      else if (op === '×' && x < 0 && y < 0) out.concrete = `Look at the pattern: ${br(x)} × 1 = ${fmt(x)}, ${br(x)} × 0 = 0, ${br(x)} × (${MI}1) = ${fmt(-x)}. Each step goes up by ${abs(x)}.`;
+      else if (op === '÷' && x < 0 && y > 0) out.concrete = `Think: share a debt of $${abs(x)} equally between ${y} people. Each person owes $${abs(r)}.`;
+      // Repeated equal jumps from 0 when one number is a small positive count.
+      const reps = op === '×' && !same && pos <= 5 && abs(r) <= 45 ? { n: pos, s: neg } : op === '÷' && x < 0 && y > 0 && y <= 6 && abs(x) <= 45 ? { n: y, s: r } : null;
+      out.pictorial = reps
+        ? numberLine({ dots: [{ v: reps.n * reps.s, c: 'ok' }], gaps: Array.from({ length: reps.n }, (_, i) => ({ from: i * reps.s, to: (i + 1) * reps.s, label: fmt(reps.s) })) }) + rule(x, op, y, r)
+        : rule(x, op, y, r);
+      out.abstract = `${br(x)} ${op} ${br(y)} = ${fmt(r)}`;
+    } else if (k === 'bidmas1') {
+      const { p, q: a, r: b, plus } = d, pr = a * b, op = plus ? '+' : MI, res = plus ? p + pr : p - pr;
+      if (tag === 'lefttoright') say(`Do × before ${op}. Work out ${br(a)} × ${br(b)} first.`);
+      else if (tag === 'signrule') say(`Check the sign: ${br(a)} × ${br(b)} = ${fmt(pr)}.`);
+      else if (tag === 'subneg') say(`${fmt(p)} ${MI} ${br(pr)} means ${fmt(p)} + ${abs(pr)}.`);
+      else say(`Do × first, then ${plus ? 'add' : 'subtract'}.`);
+      out.pictorial = boxed(`${fmt(p)} ${op}`, `${br(a)} × ${br(b)}`, `= ${fmt(pr)} first`, '', [`then ${fmt(p)} ${op} ${br(pr)} = ${fmt(res)}`]);
+      out.abstract = `${fmt(p)} ${op} ${br(a)} × ${br(b)} = ${fmt(res)}`;
+    } else if (k === 'bidmas2') {
+      const { p, q: a, r: b, m } = d;
+      if (tag === 'lefttoright') say(`Do ÷ before ${MI}. Work out ${br(a)} ÷ ${br(b)} first.`);
+      else if (tag === 'subneg') say(`${fmt(p)} ${MI} ${br(m)} means ${fmt(p)} + ${abs(m)}.`);
+      else if (tag === 'sign') say(`Check the last step: ${fmt(p)} ${MI} ${m} = ${fmt(p - m)}.`);
+      else say('Do ÷ first, then subtract.');
+      out.pictorial = boxed(`${fmt(p)} ${MI}`, `${br(a)} ÷ ${br(b)}`, `= ${fmt(m)} first`, '', [`then ${fmt(p)} ${MI} ${br(m)} = ${fmt(p - m)}`]);
+      out.abstract = `${fmt(p)} ${MI} ${br(a)} ÷ ${br(b)} = ${fmt(p - m)}`;
+    } else if (k === 'read') {
+      const { v, L } = d, side = v < 0 ? 'left' : 'right';
+      if (tag === 'readleft') say(`${L} is to the ${side} of 0, so it is ${v < 0 ? 'negative' : 'positive'}.`);
+      else if (tag === 'ticks') say(`Count the jumps from 0, not the marks. ${L} is ${abs(v)} jump${abs(v) === 1 ? '' : 's'} from 0.`);
+      else say(`${L} is ${abs(v)} jump${abs(v) === 1 ? '' : 's'} to the ${side} of 0.`);
+      out.concrete = `Lay a thermometer on its side: ${v < 0 ? 'left of 0 is below zero' : 'right of 0 is above zero'}.`;
+      out.pictorial = numberLine({ dots: [{ v, c: 'ok' }], gaps: [{ from: 0, to: v, label: String(abs(v)) }] });
+      out.abstract = `${L} = ${fmt(v)}`;
+    } else if (k === 'between') {
+      const { a, b } = d, list = []; for (let n = a + 1; n < b; n++) list.push(n);
+      if (tag === 'ends') say(`"Greater than ${fmt(a)}" does not include ${fmt(a)}, and "less than ${b}" does not include ${b}.`);
+      else if (tag === 'zeroint') say('0 is an integer too. Count it.');
+      else say(`Start just after ${fmt(a)} and stop just before ${b}.`);
+      out.concrete = `Stand on ${fmt(a)}. Step right one integer at a time, and stop before ${b}.`;
+      out.pictorial = numberLine({ dots: [{ v: a, c: 'plain' }, ...list.map(v => ({ v, c: 'ok' })), { v: b, c: 'plain' }] });
+      out.abstract = `${list.map(fmt).join(', ')}: count = ${list.length}`;
+    } else if (k === 'add3') {
+      const { a, b, c, o1, o2 } = d, rm = (o, n) => ((o === '+') === (n > 0) ? '+' : MI);
+      const e1 = a + (o1 === '+' ? b : -b);
+      if (tag === 'brackets') say(`Look at the two signs that touch, one pair at a time: ${o1} (${b < 0 ? MI : '+'}) and ${o2} (${c < 0 ? MI : '+'}).`);
+      else if (tag === 'sign') say(`Check the sign: the answer is ${ans > 0 ? 'above' : 'below'} zero.`);
+      else say('Remove the brackets one pair at a time.');
+      out.concrete = `<b>Kart model.</b> Start at ${fmt(a)}. Make two moves, one for each bracket. Watch where it stops.`;
+      out.pictorial = numberLine({ dots: [{ v: a, c: 'start' }, { v: ans, c: 'ok' }], gaps: [{ from: a, to: e1, label: rm(o1, b) + abs(b) }, { from: e1, to: ans, label: rm(o2, c) + abs(c) }] });
+      out.abstract = `${fmt(a)} ${rm(o1, b)} ${abs(b)} ${rm(o2, c)} ${abs(c)} = ${fmt(ans)}`;
+    } else if (k === 'phrase') {
+      const { x, y } = d;
+      if (tag === 'fromorder') say(`"Subtract ${fmt(x)} from ${fmt(y)}" means ${fmt(y)} ${MI} ${br(x)}. Start with ${fmt(y)}.`);
+      else if (tag === 'subneg') say(`Subtracting a negative moves right: ${MI} (${fmt(x)}) is the same as + ${abs(x)}.`);
+      else if (tag === 'sign') say(`Check the sign: ${fmt(y)} ${MI} ${x} is ${ans > 0 ? 'above' : 'below'} zero.`);
+      else say(`Start with ${fmt(y)}, then subtract ${fmt(x)}.`);
+      out.concrete = `<b>Kart model.</b> Start at ${fmt(y)}. Subtract, so face left. ${x < 0 ? `${fmt(x)} is negative, so drive <b>backwards</b>` : 'Drive forwards'} ${abs(x)}. Watch where it stops.`;
+      out.pictorial = numberLine({ dots: [{ v: y, c: 'start' }, { v: ans, c: 'ok' }], jump: { from: y, to: ans, label: (ans > y ? '+' : MI) + abs(x) }, car: { from: y, to: ans, face: -1 } });
+      out.abstract = x < 0 ? `${fmt(y)} ${MI} (${fmt(x)}) = ${fmt(y)} + ${abs(x)} = ${fmt(ans)}` : `${fmt(y)} ${MI} ${x} = ${fmt(ans)}`;
+    } else if (k === 'cards') {
+      const { n, give, red, val, cnt } = d, nm = red ? 'red' : 'blue';
+      if (tag === 'removeneg') say(`Giving away a negative card takes away a loss, so the total goes up: (${MI}${n}) × (${fmt(val)}) = +${ans}.`);
+      else if (tag === 'signrule') say(`${give ? `Giving away is ${MI}${n}` : `Picking up is +${n}`}. A ${nm} card is ${val < 0 ? '' : '+'}${fmt(val)}. Then use the sign rule.`);
+      else if (tag === 'wrongop') say(`Each card changes the score by ${fmt(val)}, so multiply: ${n} cards × ${abs(val)}.`);
+      else say(`${give ? 'Giving away' : 'Picking up'} ${n} ${nm} cards: ${br(cnt)} × ${br(val)}.`);
+      out.concrete = give && red ? `Each red card takes ${abs(val)} points away. Giving it away gives the ${abs(val)} points back.` : `Each ${nm} card is worth ${val > 0 ? '+' : ''}${fmt(val)}. ${give ? 'Giving it away undoes that.' : 'Picking it up adds that.'}`;
+      out.pictorial = numberLine({ dots: [{ v: ans, c: 'ok' }], gaps: [...Array(n)].map((_, i) => ({ from: i * (ans / n), to: (i + 1) * (ans / n), label: (ans > 0 ? '+' : MI) + abs(ans / n) })) });
+      out.abstract = `(${cnt > 0 ? '+' : MI}${n}) × (${val > 0 ? '+' : MI}${abs(val)}) = ${ans > 0 ? '+' : MI}${abs(ans)}`;
+    } else if (k === 'sqbr') {
+      const { a, b, c, inner } = d;
+      if (tag === 'sqbrk') say(`Work out the square bracket first: ${fmt(b)} ${MI} (${fmt(c)}) = ${fmt(inner)}. Then subtract all of it.`);
+      else if (tag === 'sign') say(`Check the sign: ${fmt(a)} ${MI} ${br(inner)} is ${ans > 0 ? 'above' : 'below'} zero.`);
+      else say('Work out the square bracket first.');
+      out.pictorial = boxed(`${fmt(a)} ${MI}`, `[${fmt(b)} ${MI} (${fmt(c)})]`, `= ${fmt(inner)} first`, '', [`then ${fmt(a)} ${MI} ${br(inner)} = ${fmt(ans)}`]);
+      out.abstract = `${fmt(a)} ${MI} [${fmt(b)} + ${abs(c)}] = ${fmt(a)} ${MI} ${br(inner)} = ${fmt(ans)}`;
+    } else if (k === 'cool') {
+      const { v, s, r, t } = d, u = v === 'drink' ? ' °C' : ' m';
+      if (tag === 'direction') say(`${v === 'drink' ? 'Cooling' : 'Going down'} is negative: each minute is ${MI}${r}, so take ${t * r} away.`);
+      else if (tag === 'sign') say(`Check the sign: ${fmt(s)} ${MI} ${t * r} is ${ans > 0 ? 'above' : 'below'} zero.`);
+      else say(`Each minute is ${MI}${r}. Multiply first, then add.`);
+      out.concrete = `Each minute takes ${r}${u} away. ${t} minutes take ${t * r}${u} away.`;
+      out.pictorial = numberLine({ dots: [{ v: s, c: 'start' }, { v: ans, c: 'ok' }], gaps: [{ from: s, to: ans, label: `${t} × (${MI}${r})` }] });
+      out.abstract = `${fmt(s)} + ${t} × (${MI}${r}) = ${fmt(s)} ${MI} ${t * r} = ${fmt(ans)}`;
+    } else if (k === 'mag') {
+      const g = d.big;
+      if (tag === 'magvalue') say(`${fmt(o.v)} is ${o.v > ans ? 'the greater number' : 'a number'}, but magnitude means distance from 0. ${fmt(ans)} is ${abs(ans)} units from 0.`);
+      else say(`Magnitude means distance from 0. Ignore the sign.`);
+      out.concrete = `Think of steps from 0: ${d.nums.map(v => `${fmt(v)} is ${abs(v)} step${abs(v) === 1 ? '' : 's'} away`).join(', ')}.`;
+      out.pictorial = numberLine({ dots: d.nums.map(v => ({ v, c: v === ans ? 'ok' : v === o.v && tag ? 'bad' : 'plain' })), gaps: [{ from: 0, to: ans, label: String(abs(ans)) }] });
+      out.abstract = `${g ? 'Greatest' : 'Smallest'} magnitude: ${fmt(ans)} (${abs(ans)} from 0)`;
+    } else if (k === 'integer') {
+      if (tag === 'integer') say(`${fmt(o.v)} is negative, but it is not a whole number, so it is not an integer.`);
+      else if (tag === 'zerosign') say('0 is neither positive nor negative.');
+      else say('A negative integer is a whole number less than 0.');
+      out.concrete = `Integers are whole numbers: ..., ${MI}3, ${MI}2, ${MI}1, 0, 1, 2, 3, ...`;
+      out.pictorial = numberLine({ dots: d.nums.map(v => ({ v, c: v === ans ? 'ok' : v === o.v && tag ? 'bad' : 'plain' })) });
+      out.abstract = `${fmt(ans)} is a negative integer.`;
+    } else if (k === 'meaning') {
+      say(tag ? `Opposite meanings take opposite signs. ${d.given[0].toUpperCase() + d.given.slice(1)} is ${d.sg > 0 ? '+' : MI}, so ${d.asked} is ${d.sg > 0 ? MI : '+'}. The size is ${d.b}.` : 'Opposite meanings take opposite signs.');
+      out.concrete = `${d.given[0].toUpperCase() + d.given.slice(1)} and ${d.asked} go in opposite directions.`;
+      out.pictorial = numberLine({ dots: [{ v: d.sg * d.a, c: 'start' }, { v: ans, c: 'ok' }] });
+      out.abstract = `${d.asked[0].toUpperCase() + d.asked.slice(1)}: ${ans > 0 ? '+' : MI}${d.b}`;
+    } else if (k === 'brk') {
+      const s = d.inner > 0 ? '+' : MI, end = d.a + (d.same ? d.b : -d.b);
+      if (tag === 'brackets') say(`Look at the two signs that touch: ${d.op} and ${s}. ${d.same ? 'Same signs give +' : `Different signs give ${MI}`}.`);
+      else if (tag === 'firstnum') say(`Only the two signs that touch change. ${fmt(d.a)} keeps its sign.`);
+      else say(`Look at the two signs that touch. ${d.same ? 'Same signs give +' : `Different signs give ${MI}`}.`);
+      out.concrete = `<b>Kart model.</b> Start at ${fmt(d.a)}. ${d.op === '+' ? 'Add, so face right' : 'Subtract, so face left'}. ${d.inner < 0 ? `(${MI}${d.b}) is negative, so drive <b>backwards</b>` : `(+${d.b}) is positive, so drive forwards`} ${d.b}. Watch where it stops.`;
+      out.pictorial = numberLine({ dots: [{ v: d.a, c: 'start' }, { v: end, c: 'ok' }], jump: { from: d.a, to: end, label: (d.same ? '+' : MI) + d.b }, car: { from: d.a, to: end, face: d.op === '+' ? 1 : -1 } });
+      out.abstract = `${fmt(d.a)} ${d.op} (${s}${d.b}) = ${ans} = ${fmt(end)}`;
+    } else if (k === 'bank3') {
+      const { x, y, z } = d, t = x + y + z;
+      if (tag === 'sign') say(`Add the three changes: the total is ${t > 0 ? 'above' : 'below'} zero, so the overall change is ${t > 0 ? 'positive' : 'negative'}.`);
+      else if (tag === 'direction') say(`The last change is +${z}, so add it. Do not take it away.`);
+      else say('Add the three changes. Keep each sign.');
+      out.concrete = d.v === 'bank' ? 'Think of your money: two months it goes down, one month it goes up.' : d.v === 'lift' ? 'The floors make a number line standing up: G/F is 0, B1 is ' + MI + '1.' : 'Two changes go down and one goes up. Which is bigger?';
+      out.pictorial = numberLine({ dots: [{ v: t, c: 'ok' }], gaps: [{ from: 0, to: x, label: fmt(x) }, { from: x, to: x + y, label: fmt(y) }, { from: x + y, to: t, label: '+' + z }] });
+      out.abstract = `(${fmt(x)}) + (${fmt(y)}) + (+${z}) = ${fmt(t)}`;
+    } else if (k === 'mul3') {
+      const { x, y, z, k: neg } = d, p = x * y * z;
+      if (tag === 'count') say(`Count the negative numbers: there ${neg === 1 ? 'is 1' : `are ${neg}`}. ${neg % 2 ? `An odd number of negatives gives ${MI}` : 'An even number of negatives gives +'}.`);
+      else if (tag === 'wrongop') say(`× means multiply, not add. ${abs(x)} × ${abs(y)} × ${abs(z)} = ${abs(p)}, then count the negatives.`);
+      else say('Multiply the sizes, then count the negative signs.');
+      out.pictorial = boxed('', `${br(x)} × ${br(y)}`, `= ${fmt(x * y)} first`, `× ${br(z)}`, [`then ${br(x * y)} × ${br(z)} = ${fmt(p)}`]);
+      out.abstract = `${br(x)} × ${br(y)} × ${br(z)} = ${fmt(p)}`;
+    } else if (k === 'quiz') {
+      const { a, b, r, w } = d, t = r * a - w * b;
+      if (tag === 'signrule') say(`A wrong answer scores ${MI}${b}. ${w} × (${MI}${b}) = ${MI}${w * b}, not +${w * b}.`);
+      else if (tag === 'sign') say(`Check the sign: ${r * a} ${MI} ${w * b} is ${t > 0 ? 'above' : 'below'} zero.`);
+      else say('Multiply first, then add.');
+      out.concrete = `${r} right answers win ${r * a} marks. ${w} wrong answers lose ${w * b} marks.`;
+      out.pictorial = numberLine({ dots: [{ v: t, c: 'ok' }], gaps: [{ from: 0, to: r * a, label: '+' + r * a }, { from: r * a, to: t, label: MI + w * b }] });
+      out.abstract = `${r} × (+${a}) + ${w} × (${MI}${b}) = ${r * a} ${MI} ${w * b} = ${fmt(t)}`;
+    } else if (k === 'power') {
+      const { a, n, brk, c, base, head } = d, res = base + c;
+      if (tag === 'power') say(!brk ? `The power is only on the ${a}. The ${MI} sign stays outside: ${MI}${a}${sup(n)} = ${MI}(${a} × ${a}).` : n === 2 ? `The brackets mean all of ${fmt(-a)} is squared. Two negatives multiply to a positive.` : 'Three negatives multiplied give a negative.');
+      else if (tag === 'power2') say(brk ? `(${fmt(-a)})${sup(n)} means ${Array(n).fill(br(-a)).join(' × ')}, not ${br(-a)} × ${n}.` : `${a}${sup(n)} means ${Array(n).fill(a).join(' × ')}, not ${a} × ${n}.`);
+      else say('Work out the power first.');
+      const first = brk ? `(${fmt(-a)})${sup(n)} = ${Array(n).fill(br(-a)).join(' × ')} = ${fmt(base)}` : `${MI}${a}${sup(n)} = ${MI}(${Array(n).fill(a).join(' × ')}) = ${fmt(base)}`;
+      out.pictorial = boxed('', head, `= ${fmt(base)} first`, tail(c), [first, `then ${fmt(base)} ${tail(c)} = ${fmt(res)}`]);
+      out.abstract = `${head} ${tail(c)} = ${fmt(res)}`;
+    }
+    return out;
+  }
+
+  function hint(q) {
+    const d = q.d, k = q.kind;
+    if (k === 'great') return d.mode === 'greatest' ? 'Picture a number line. The greatest number is furthest right.' : 'Picture a number line. The smallest number is furthest left.';
+    if (k === 'order') return d.desc ? 'Greatest first: start from the right end of the number line.' : 'Least first: start from the most negative number, at the left end.';
+    if (k === 'jump') return `Right means add. Left means subtract. Count ${abs(d.m)} steps from ${fmt(d.s)}.`;
+    if ((k === 'word2' && d.v === 'gap') || k === 'word3') return 'Count up to zero, then past it. Add the two parts.';
+    if (k === 'word2') return d.op === '+' ? 'Going up means add.' : 'Going down means subtract.';
+    if (['add1', 'add2', 'sub2', 'fixadd', 'subneg', 'fixsub'].includes(k)) return `Kart model: start at ${fmt(d.a)}. ${d.op === '+' ? 'Add, so face right' : 'Subtract, so face left'}. ${d.b < 0 ? `${br(d.b)} is negative, so drive backwards` : `${d.b} is positive, so drive forwards`} ${abs(d.b)}.`;
+    if (k === 'mul' || k === 'div' || k === 'fixmul') return `Size first: ${abs(d.x)} ${d.op} ${abs(d.y)}. Then the sign: same signs give +, different signs give ${MI}.`;
+    if (k === 'bidmas1') return `Do × first: ${br(d.q)} × ${br(d.r)}. Then ${d.plus ? 'add' : 'subtract'}.`;
+    if (k === 'bidmas2') return `Do ÷ first: ${br(d.q)} ÷ ${br(d.r)}. Then subtract.`;
+    if (k === 'read') return 'Count the jumps from 0. Left of 0 is negative.';
+    if (k === 'between') return 'Leave out both end numbers. Remember 0 is an integer.';
+    if (k === 'add3') return `Remove the brackets one pair at a time: same signs give +, different signs give ${MI}.`;
+    if (k === 'phrase') return '"Subtract A from B" means B − A. Start with B.';
+    if (k === 'cards') return `Picking up is +, giving away is ${MI}. Multiply by the card's score.`;
+    if (k === 'sqbr') return 'Work out the square bracket first.';
+    if (k === 'cool') return `Each minute is a negative change. Multiply first, then add.`;
+    if (k === 'mag') return 'Magnitude is the distance from 0. Ignore the signs and compare the sizes.';
+    if (k === 'integer') return 'An integer is a whole number. Is 0 positive or negative?';
+    if (k === 'meaning') return 'Opposite meanings take opposite signs.';
+    if (k === 'brk') return `Look at the two signs that touch. Same signs give +. Different signs give ${MI}.`;
+    if (k === 'bank3') return 'Start at 0 on the number line. Make the three moves, keeping each sign.';
+    if (k === 'mul3') return `Multiply the sizes. Then count the negative signs: even gives +, odd gives ${MI}.`;
+    if (k === 'quiz') return `Right answers: number × (+${d.a}). Wrong answers: number × (${MI}${d.b}). Then add.`;
+    if (k === 'power') return d.brk ? `The brackets mean ${fmt(-d.a)} is multiplied by itself ${d.n} times.` : `The power is only on the ${d.a}. The ${MI} sign stays outside.`;
+    return 'Picture the number line.';
+  }
+
+  globalThis.RallyEngine = { hint, MI, fmt, br, show, KINDS, TAGS, SKILLS, LEVELS, build, race, practice, summary, explain, numberLine, kit, rnd, pick, nz, shuffle, sup, topic: 'dn', NAME: 'Directed numbers' };
+})();
+
+/* Number Line Rally: H.C.F. and L.C.M. topic (Book 1A Chapter 1, section 1.1, plus the divisibility tests).
+   Pure functions, no DOM. Question types follow the textbook; the wording and numbers are our own. */
+(() => {
+  const K = globalThis.RallyEngine, { rnd, pick, shuffle, kit, numberLine } = K;
+  const SUPC = '⁰¹²³⁴⁵⁶⁷⁸⁹';
+  const usup = n => String(n).split('').map(d => SUPC[d]).join('');
+  const gcd = (a, b) => (b ? gcd(b, a % b) : a), lcm = (a, b) => (a / gcd(a, b)) * b;
+  const isPrime = n => { if (n < 2) return false; for (let d = 2; d * d <= n; d++) if (n % d === 0) return false; return true; };
+  const fac = n => { const m = {}; for (let d = 2; n > 1; d++) while (n % d === 0) { m[d] = (m[d] || 0) + 1; n /= d; } return m; };
+  const val = m => Object.keys(m).reduce((p, b) => p * b ** m[b], 1);
+  const primesOf = m => Object.keys(m).map(Number).filter(p => m[p] > 0).sort((a, b) => a - b);
+  // Index form: plain text for buttons (2²×3×7), or HTML for questions and cards (2<sup>2</sup> × 3 × 7).
+  const idx = (m, html) => primesOf(m).map(p => p + (m[p] > 1 ? (html ? `<sup>${m[p]}</sup>` : usup(m[p])) : '')).join(html ? '\u00a0×\u00a0' : '×');
+  const expand = m => primesOf(m).flatMap(p => Array(m[p]).fill(p));
+  const times = a => a.join(' × ');
+  const minMap = (a, b) => { const m = {}; for (const p in a) if (b[p]) m[p] = Math.min(a[p], b[p]); return m; };
+  const maxMap = (a, b) => { const m = { ...a }; for (const p in b) m[p] = Math.max(m[p] || 0, b[p]); return m; };
+  const lpf = n => Math.max(...primesOf(fac(n))), spf = n => Math.min(...primesOf(fac(n)));
+  const coprimePair = (lo, hi) => { for (;;) { const m = rnd(lo, hi), k = rnd(lo, hi); if (m !== k && gcd(m, k) === 1) return m < k ? [m, k] : [k, m]; } };
+  const s_ = n => (n === 1 ? '' : 's');
+
+  const SKILLS = ['Powers and primes', 'Prime factors', 'H.C.F.', 'L.C.M.', 'Word problems'];
+  const LEVELS = ['Powers and primes', 'Prime factors', 'H.C.F.', 'L.C.M.', 'Word problems'];
+
+  // Each wrong answer carries the mistake that makes it.
+  const TAGS = {
+    timesindex: { name: 'Power as times', tip: '3⁴ means 3 × 3 × 3 × 3, not 3 × 4.', kinds: ['pow', 'fromidx'] },
+    swapbase: { name: 'Swapping base and index', tip: 'In 3⁴, 3 is the base (the number multiplied) and 4 is the index (how many times).', kinds: ['pow', 'fromidx'] },
+    one: { name: '1 is not prime', tip: 'A prime number has exactly two factors. 1 has only one factor.', kinds: ['prime'] },
+    oddcomp: { name: 'Odd is not the same as prime', tip: 'Many odd numbers are not prime: 51 = 3 × 17. Try dividing by 3, 7 and 11.', kinds: ['prime'] },
+    lastdigit: { name: 'Looking at the last digit only', tip: 'For 3 and 9, add the digits. For 4, look at the last two digits.', kinds: ['divis'] },
+    by3: { name: '3 is not 9', tip: 'For 9, the digit sum must be a multiple of 9, not just of 3.', kinds: ['divis'] },
+    both6: { name: 'Divisible by 6', tip: 'Divisible by 6 needs both: even, and a digit sum that is a multiple of 3.', kinds: ['divis'] },
+    missrep: { name: 'Missing a repeated prime', tip: 'A prime can appear more than once. Keep dividing until only primes are left.', kinds: ['pf'] },
+    notprime: { name: 'Not a prime factor', tip: 'Every factor in the answer must be prime: 4 = 2 × 2 and 49 = 7 × 7 are not prime.', kinds: ['pf', 'lpf'] },
+    smallest: { name: 'Largest or smallest?', tip: 'Read the question again: it asks for the largest prime factor.', kinds: ['lpf'] },
+    nothighest: { name: 'Not the highest', tip: 'That is a common factor, but not the highest. Keep dividing by common primes.', kinds: ['hcf2', 'hcf3', 'hcfword'] },
+    hcflcm: { name: 'Mixing up H.C.F. and L.C.M.', tip: 'The H.C.F. divides both numbers, so it is never bigger than the smaller one. The L.C.M. is a multiple of both, so it is never smaller than the bigger one.', kinds: ['hcf2', 'lcm2'] },
+    hcfmax: { name: 'H.C.F.: the smaller index', tip: 'For the H.C.F., take the smaller index of each common prime.', kinds: ['hcfidx'] },
+    notcommon: { name: 'Only common primes', tip: 'For the H.C.F., use only the primes that are in every number.', kinds: ['hcfidx'] },
+    lcmmin: { name: 'L.C.M.: the larger index', tip: 'For the L.C.M., take the larger index of each prime.', kinds: ['lcmidx'] },
+    allprimes: { name: 'L.C.M. uses every prime', tip: 'For the L.C.M., use every prime from any of the numbers.', kinds: ['lcmidx'] },
+    allthree: { name: 'All three numbers', tip: 'With three numbers, the answer must work for all three, not just two.', kinds: ['hcf3', 'lcm3'] },
+    product: { name: 'Just multiplying', tip: 'Multiplying the numbers gives a common multiple, but often not the least one.', kinds: ['lcm2', 'lcm3', 'hl', 'lcmword', 'remword'] },
+    forgeth: { name: 'Leaving out the H.C.F.', tip: 'L.C.M. = H.C.F. × what is left of each number.', kinds: ['hl'] },
+    whichone: { name: 'H.C.F. or L.C.M.?', tip: 'Cutting or sharing into equal groups: H.C.F. Waiting until things happen together again: L.C.M.', kinds: ['hcfword', 'lcmword'] },
+    askedwhat: { name: 'Answering a different question', tip: 'Read the last sentence again. What does it ask for?', kinds: ['hcfword'] },
+    remainder: { name: 'Forgetting the remainder', tip: 'The number is a common multiple plus the remainder.', kinds: ['remword'] },
+  };
+
+  const PR = [2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47, 53, 59, 61, 67, 71, 73, 79, 83, 89, 97];
+  const OC = [9, 15, 21, 25, 27, 33, 35, 39, 45, 49, 51, 57, 63, 69, 77, 81, 87, 91, 93, 95];
+  const COMP = [4, 6, 8, 9, 10, 12, 14, 15, 16, 18, 20, 21, 24, 28, 30];
+  const find = (pred, lo = 100, hi = 999) => { for (let t = 0; t < 400; t++) { const n = rnd(lo, hi); if (pred(n)) return n; } return null; };
+  // "6, 8 and 9": a list in plain English
+  const list = w => a => (a.length < 3 ? a.join(` ${w} `) : a.slice(0, -1).join(', ') + ` ${w} ` + a[a.length - 1]), and = list('and'), or = list('or');
+  const dsum = n => String(n).split('').reduce((s, d) => s + +d, 0);
+  // A random factor map on the primes 2, 3, 5, 7.
+  const randMap = (ps, lo, hi) => { const m = {}; for (const p of ps) m[p] = rnd(lo, hi); return m; };
+  const clock = t => { const h = Math.floor(t / 60) % 24, mm = t % 60; return `${h % 12 || 12}:${String(mm).padStart(2, '0')} ${h < 12 ? 'a.m.' : 'p.m.'}`; };
+
+  const KINDS = {
+    pow: { lvl: 1, skill: 0, make() {
+      const b = rnd(2, 6), n = rnd(2, b <= 3 ? 5 : b === 4 ? 4 : 3), sw = n ** b;
+      if (b === n || sw > 999) return null;
+      return { text: `What is the value of ${b}<sup>${n}</sup>?`, ans: b ** n, wrong: [[b * n, 'timesindex'], [sw, 'swapbase']], d: { b, n } };
+    } },
+    prime: { lvl: 1, skill: 0, make() {
+      const p = Math.random() < 0.15 ? 2 : pick(PR.slice(4)), w1 = Math.random() < 0.3 ? [1, 'one'] : [pick(OC), 'oddcomp'], w2 = [pick(OC), 'oddcomp'];
+      const nums = shuffle([p, w1[0], w2[0]]);
+      return { text: `Which of these is a prime number: ${nums.join(', ')}?`, ans: p, wrong: [w1, w2], d: { p, nums } };
+    } },
+    divis: { lvl: 1, skill: 0, make() {
+      const d = pick([3, 9, 4, 6]);
+      let ans, w;
+      if (d === 9) { ans = find(n => n % 9 === 0); w = [[find(n => n % 10 === 9 && n % 3), 'lastdigit'], [find(n => n % 3 === 0 && n % 9), 'by3']]; }
+      else if (d === 3) { ans = find(n => n % 3 === 0 && n % 10 !== 3); w = [[find(n => n % 10 === 3 && n % 3), 'lastdigit'], [find(n => [6, 9].includes(n % 10) && n % 3), 'lastdigit']]; }
+      else if (d === 4) { ans = find(n => n % 4 === 0); w = [[find(n => n % 10 === 4 && n % 4), 'lastdigit'], [find(n => n % 2 === 0 && n % 4 && n % 10 !== 4), 'lastdigit']]; }
+      else { ans = find(n => n % 6 === 0); w = [[find(n => n % 3 === 0 && n % 2), 'both6'], [find(n => n % 2 === 0 && n % 3), 'both6']]; }
+      if (!ans || w.some(x => !x[0])) return null;
+      const nums = shuffle([ans, w[0][0], w[1][0]]);
+      return { text: `Which number is divisible by ${d}: ${nums.join(', ')}?`, ans, wrong: w, d: { dv: d, nums } };
+    } },
+    fromidx: { lvl: 2, skill: 1, make() {
+      const b = pick([2, 3]), e = b === 2 ? rnd(3, 4) : rnd(2, 3), others = shuffle([3, 5, 7].filter(p => p !== b)).slice(0, rnd(1, 2));
+      const m = { [b]: e }; others.forEach(p => { m[p] = 1; });
+      const rest = val(m) / b ** e, ans = val(m);
+      if (ans > 600) return null;
+      return { text: `What number is ${idx(m, true)}?`, ans, wrong: [[b * e * rest, 'timesindex'], [e ** b * rest, 'swapbase']], d: { m, b, e, rest } };
+    } },
+    pf: { lvl: 2, skill: 1, long: 1, make() {
+      const ps = shuffle([2, 3, 5, 7]).slice(0, rnd(2, 3)), m = randMap(ps, 1, 3), n = val(m), rep = primesOf(m).filter(p => m[p] >= 2);
+      if (!rep.length || n < 20 || n > 400) return null;
+      const q = pick(rep), flat = {}; ps.forEach(p => { flat[p] = 1; });
+      const parts = primesOf(m).flatMap(p => (p === q ? [q * q, ...(m[p] > 2 ? [p] : [])] : [m[p] > 1 ? p + usup(m[p]) : String(p)]));
+      return { text: `Write ${n} as a product of prime factors.`, ans: idx(m), wrong: [[idx(flat), 'missrep'], [parts.join('×'), 'notprime']], d: { n, m, q } };
+    } },
+    lpf: { lvl: 2, skill: 1, make() {
+      const P = pick([5, 7, 11, 13, 17, 19, 23]), s = pick([4, 6, 8, 9, 10, 12, 14, 15, 18].filter(x => lpf(x) < P)), n = P * s;
+      if (n > 300) return null;
+      return { text: `What is the largest prime factor of ${n}?`, ans: P, wrong: [[n / spf(n), 'notprime'], [spf(n), 'smallest']], d: { n, P } };
+    } },
+    hcf2: { lvl: 3, skill: 2, long: 1, make() {
+      const h = pick(COMP), [m, k] = coprimePair(2, 7), a = h * m, b = h * k;
+      if (b > 210) return null;
+      return { text: `Find the H.C.F. of ${a} and ${b}.`, ans: h, wrong: [[h / spf(h), 'nothighest'], [h * m * k, 'hcflcm']], d: { a, b, h } };
+    } },
+    hcfidx: { lvl: 3, skill: 2, long: 1, make() {
+      const com = shuffle([2, 3, 5]).slice(0, 2), ex = pick([2, 3, 5, 7].filter(p => !com.includes(p)));
+      const A = randMap(com, 1, 4), B = randMap(com, 1, 4);
+      A[ex] = rnd(1, 2);
+      if (com.every(p => A[p] === B[p])) return null;
+      const H = minMap(A, B), mx = {}, nc = { ...H };
+      com.forEach(p => { mx[p] = Math.max(A[p], B[p]); });
+      nc[ex] = A[ex];
+      const [X, Y] = Math.random() < 0.5 ? [A, B] : [B, A];
+      return { text: `Find the H.C.F. of ${idx(X, true)} and ${idx(Y, true)}.`, ans: idx(H), wrong: [[idx(mx), 'hcfmax'], [idx(nc), 'notcommon']], d: { A: X, B: Y, H } };
+    } },
+    hcf3: { lvl: 3, skill: 2, long: 1, make() {
+      const h = pick([4, 6, 8, 9, 12, 15, 18]), x = rnd(2, 8), y = rnd(2, 8), z = rnd(2, 8);
+      const g2 = gcd(x, y), nums = [h * x, h * y, h * z];
+      if (new Set([x, y, z]).size < 3 || gcd(g2, z) !== 1 || g2 === 1 || Math.max(...nums) > 200) return null;
+      return { text: `Find the H.C.F. of ${nums.join(', ')}.`, ans: h, wrong: [[h * g2, 'allthree'], [h / spf(h), 'nothighest']], d: { nums, h } };
+    } },
+    lcm2: { lvl: 4, skill: 3, long: 1, make() {
+      const h = rnd(2, 12), [m, k] = coprimePair(2, 7), a = h * m, b = h * k, L = h * m * k;
+      if (b > 120 || L > 400) return null;
+      return { text: `Find the L.C.M. of ${a} and ${b}.`, ans: L, wrong: [[a * b, 'product'], [h, 'hcflcm']], d: { a, b, h, L } };
+    } },
+    lcmidx: { lvl: 4, skill: 3, long: 1, make() {
+      const com = shuffle([2, 3, 5]).slice(0, 2), ex = pick([2, 3, 5, 7].filter(p => !com.includes(p)));
+      const A = randMap(com, 1, 4), B = randMap(com, 1, 3);
+      B[ex] = rnd(1, 2);
+      if (com.every(p => A[p] === B[p])) return null;
+      const L = maxMap(A, B), mn = {}, cm = {};
+      for (const p of primesOf(L)) mn[p] = Math.min(A[p] || 9, B[p] || 9);
+      com.forEach(p => { cm[p] = Math.max(A[p], B[p]); });
+      const [X, Y] = Math.random() < 0.5 ? [A, B] : [B, A];
+      return { text: `Find the L.C.M. of ${idx(X, true)} and ${idx(Y, true)}.`, ans: idx(L), wrong: [[idx(mn), 'lcmmin'], [idx(cm), 'allprimes']], d: { A: X, B: Y, L } };
+    } },
+    lcm3: { lvl: 4, skill: 3, long: 1, make() {
+      const nums = shuffle([3, 4, 5, 6, 8, 9, 10, 12, 14, 15, 18, 20]).slice(0, 3).sort((a, b) => a - b), [a, b, c] = nums;
+      const L = lcm(lcm(a, b), c), P = a * b * c, L2 = lcm(a, b);
+      if (L > 360 || P === L || L2 === L || P > 9999) return null;
+      return { text: `Find the L.C.M. of ${nums.join(', ')}.`, ans: L, wrong: [[P, 'product'], [L2, 'allthree']], d: { nums, L } };
+    } },
+    hl: { lvl: 4, skill: 3, long: 1, make() {
+      const h = rnd(2, 12), [m, k] = coprimePair(2, 9), a = h * m, b = h * k;
+      if (b > 150 || a * b > 9999) return null;
+      return { text: `The H.C.F. of ${a} and ${b} is ${h}. What is their L.C.M.?`, ans: h * m * k, wrong: [[a * b, 'product'], [m * k, 'forgeth']], d: { a, b, h, m, k } };
+    } },
+    hcfword: { lvl: 5, skill: 4, long: 1, make() {
+      const v = pick(['ribbon', 'basket', 'packets']), h = pick([4, 6, 8, 9, 10, 12, 14, 15, 16, 18, 20, 24]), [m, k] = coprimePair(2, 7), a = h * m, b = h * k, small = h / spf(h);
+      if (b > 200) return null;
+      if (v === 'ribbon') return { text: `A red ribbon is ${a} cm long and a blue ribbon is ${b} cm long. Both are cut into pieces of the same length, with nothing left over. What is the longest possible length of each piece, in cm?`, ans: h, wrong: [[h * m * k, 'whichone'], [small, 'nothighest']], d: { v, a, b, h } };
+      if (v === 'basket') return { text: `A shop has ${a} oranges and ${b} pears. It packs all of them into baskets, with the same numbers of oranges and pears in every basket. At most how many baskets can it pack?`, ans: h, wrong: [[h * m * k, 'whichone'], [small, 'nothighest']], d: { v, a, b, h } };
+      return { text: `Tom has ${a} blue pens and ${b} red pens. He packs each colour in its own packets, with the same number of pens in every packet, as many as possible. How many packets are there?`, ans: m + k, wrong: [[h, 'askedwhat'], [(a + b) / small, 'nothighest']], d: { v, a, b, h, m, k } };
+    } },
+    lcmword: { lvl: 5, skill: 4, long: 1, make() {
+      if (Math.random() < 0.5) {
+        const h = rnd(2, 6), [m, k] = coprimePair(2, 6), a = h * m, b = h * k, L = h * m * k;
+        if (L > 180) return null;
+        return { text: `Light A flashes every ${a} seconds and light B flashes every ${b} seconds. They have just flashed together. After how many seconds will they next flash together?`, ans: L, wrong: [[h, 'whichone'], [a * b, 'product']], d: { v: 'lights', a, b, h, L } };
+      }
+      const [a, b] = shuffle([10, 12, 15, 20, 25, 30, 40, 45]).slice(0, 2).sort((x, y) => x - y), h = gcd(a, b), L = lcm(a, b), st = pick([7, 8, 9]) * 60;
+      if (h === 1 || h === a || L > 240 || a * b + st > 1439) return null;
+      return { text: `Bus A comes every ${a} minutes and bus B every ${b} minutes. Both buses came at ${clock(st)} When will they next come together?`, ans: clock(st + L), wrong: [[clock(st + h), 'whichone'], [clock(st + a * b), 'product']], d: { v: 'bus', a, b, h, L, st } };
+    } },
+    remword: { lvl: 5, skill: 4, long: 1, make() {
+      const three = Math.random() < 0.5, pool = three ? [4, 6, 8, 9, 10, 12, 15] : [4, 6, 8, 9, 10, 12, 14, 15, 18, 20];
+      const nums = shuffle(pool).slice(0, three ? 3 : 2).sort((a, b) => a - b), L = nums.reduce(lcm), P = nums.reduce((p, n) => p * n, 1), r = rnd(1, Math.min(...nums) - 1);
+      if (L > 200 || P === L || P > 5000) return null;
+      return { text: `When a number is divided by ${nums.join(three ? ', ' : ' or ').replace(/, (\d+)$/, ' or $1')}, the remainder is always ${r}. What is the smallest such number greater than ${r}?`, ans: L + r, wrong: [[L, 'remainder'], [P + r, 'product']], d: { nums, L, r } };
+    } },
+  };
+
+  /* ---------- pictures (Pictorial stage) ---------- */
+  // Short division, as in the textbook. mode 'hcf' rings the divisors; 'lcm' rings the divisors and the last row.
+  function ladder(nums, mode) {
+    const rows = [];
+    let cur = nums.slice();
+    if (nums.length === 1) {
+      while (!isPrime(cur[0]) && cur[0] > 1) { const p = spf(cur[0]); rows.push([p, cur]); cur = [cur[0] / p]; }
+    } else {
+      for (;;) { const g = cur.reduce(gcd); if (g === 1) break; const p = spf(g); rows.push([p, cur]); cur = cur.map(n => n / p); }
+    }
+    const hiD = mode || nums.length === 1 ? ' hi' : '', hiQ = mode === 'lcm' || nums.length === 1 ? ' hi' : '';
+    return `<table class="sd" aria-label="Short division">${rows.map(([p, ns]) => `<tr><td class="dv${hiD}">${p}</td>${ns.map(n => `<td>${n}</td>`).join('')}</tr>`).join('')}<tr><td></td>${cur.map(n => `<td class="lq${hiQ}">${n}</td>`).join('')}</tr></table>`;
+  }
+  const ladderParts = nums => { const ds = []; let cur = nums.slice(); for (;;) { const g = cur.reduce(gcd); if (g === 1) break; const p = spf(g); ds.push(p); cur = cur.map(n => n / p); } return { ds, last: cur }; };
+  // Venn diagram of prime factors: the middle is the H.C.F.; everything together is the L.C.M.
+  function venn(A, B, la, lb, mode) {
+    const H = minMap(A, B), oa = {}, ob = {};
+    for (const p in A) oa[p] = A[p] - (H[p] || 0);
+    for (const p in B) ob[p] = B[p] - (H[p] || 0);
+    const col = (arr, x) => { const L = arr.length ? arr : ['–']; const lines = []; for (let i = 0; i < L.length; i += 2) lines.push((i ? '× ' : '') + L.slice(i, i + 2).join(' × ')); const y0 = 112 - (lines.length - 1) * 13; return lines.map((t, i) => `<text x="${x}" y="${y0 + i * 26}" class="vf">${t}</text>`).join(''); };
+    return `<svg viewBox="0 0 440 214" class="venn${mode ? ' v-' + mode : ''}" role="img" aria-label="Venn diagram of prime factors"><circle cx="160" cy="112" r="92" class="va"/><circle cx="280" cy="112" r="92" class="vb"/>`
+      + `<text x="120" y="14" class="vl">${la}</text><text x="320" y="14" class="vl">${lb}</text>${col(expand(oa), 115)}${col(expand(H), 220)}${col(expand(ob), 325)}</svg>`;
+  }
+  // Two karts hop along a number line, a and b at a time, until they land together at L.
+  function hops(a, b, L) {
+    const R = 420, X = v => +(20 + (v * (R - 20)) / L).toFixed(1), arcs = (st, y, up, cls) => { let s = ''; for (let v = 0; v < L; v += st) { const x1 = X(v), x2 = X(v + st), h = Math.min(30, (x2 - x1) * 0.45); s += `<path d="M${x1} ${y} Q${(x1 + x2) / 2} ${y + (up ? -2 : 2) * h} ${x2} ${y}" class="${cls}"/>`; } return s; };
+    let s = `<svg viewBox="0 0 440 150" class="nl hops" role="img" aria-label="Hops of ${a} and ${b} meet at ${L}"><line x1="10" y1="75" x2="430" y2="75" class="ax"/>`;
+    s += arcs(a, 70, true, 'jp') + arcs(b, 80, false, 'gp');
+    s += `<text x="20" y="100" class="t0">0</text><circle cx="${X(L)}" cy="75" r="8" class="d-ok"/><text x="${X(L)}" y="146" class="dl d-ok">${L}</text>`;
+    s += `<text x="${X(a / 2)}" y="24" class="jpl">+${a}</text><text x="${X(b / 2)}" y="134" class="gpl">+${b}</text>`;
+    return s + '</svg>';
+  }
+  // A ribbon or row of items cut into equal pieces of length h.
+  function bars(a, b, h, unit) {
+    const W = 330, sc = W / Math.max(a, b), row = (n, y, cls) => { let s = `<rect x="20" y="${y}" width="${(n * sc).toFixed(1)}" height="26" rx="5" class="${cls}"/>`; for (let v = h; v < n; v += h) s += `<line x1="${(20 + v * sc).toFixed(1)}" y1="${y - 3}" x2="${(20 + v * sc).toFixed(1)}" y2="${y + 29}" class="cut"/>`; return s + `<text x="${(28 + n * sc).toFixed(1)}" y="${y + 19}" class="bl bl-r">${n}${unit}</text>`; };
+    return `<svg viewBox="0 0 440 104" class="nl bars" role="img" aria-label="Two bars cut into pieces of ${h}">${row(a, 10, 'ba')}${row(b, 56, 'bb')}<text x="${(20 + h * sc / 2).toFixed(1)}" y="102" class="gpl">${h}${unit}</text></svg>`;
+  }
+  // Dots in a rectangle: a composite number makes a rectangle; a prime makes only one row.
+  function dots(n) {
+    const r = n === 1 ? 1 : spf(n) === n ? 1 : spf(n), c = n / r, gap = Math.min(15, 400 / Math.max(c, 1));
+    let s = `<svg viewBox="0 0 440 ${r * gap + 14}" class="nl dots" role="img" aria-label="${n} dots in ${r} row${s_(r)}">`;
+    for (let i = 0; i < r; i++) for (let j = 0; j < c; j++) s += `<circle cx="${(20 + j * gap).toFixed(1)}" cy="${(10 + i * gap).toFixed(1)}" r="${Math.min(5.2, gap * 0.36).toFixed(1)}" class="dd"/>`;
+    return s + '</svg>';
+  }
+  const mults = (nums, L) => nums.map(n => { const k = L / n, list = k <= 7 ? [...Array(k)].map((_, i) => n * (i + 1)) : [n, 2 * n, 3 * n, '…', L]; return `<p class="ml">Multiples of ${n}: ${list.map(x => (x === L ? `<b>${x}</b>` : x)).join(', ')}</p>`; }).join('');
+  const chain = (b, n) => { let s = `<span class="ch">${b}</span>`, v = b; for (let i = 1; i < n; i++) { v *= b; s += `<i>× ${b}</i><span class="ch">${v}</span>`; } return `<p class="chain">${s}</p>`; };
+
+  function explain(q, ci) {
+    const o = q.opts[ci], tag = o.tag, d = q.d, ans = q.opts[q.ans].v, k = q.kind;
+    const out = { why: '', concrete: '', pictorial: '', abstract: '', fix: 'Your turn: tap the right answer.' };
+    const say = t => { out.why += t; };
+    const why = (t, def) => say(tag && TAGS[tag] ? t[tag] || TAGS[tag].tip : def);
+    if (k === 'pow') {
+      why({ timesindex: `${d.b}<sup>${d.n}</sup> means ${d.n} lots of ${d.b} multiplied together, not ${d.b} × ${d.n}.`, swapbase: `${d.b} is the base: it is the number multiplied. ${d.n} is the index: it says how many times.` }, `Multiply ${d.b} by itself ${d.n} times.`);
+      out.concrete = `Start with 1 counter. Each round, every counter becomes ${d.b} counters. After ${d.n} rounds, count them.`;
+      out.pictorial = chain(d.b, d.n);
+      out.abstract = `${d.b}<sup>${d.n}</sup> = ${times(Array(d.n).fill(d.b))} = ${ans}`;
+    } else if (k === 'prime') {
+      const comps = d.nums.filter(n => n !== d.p);
+      why({ one: '1 has only one factor, so it is not prime.', oddcomp: `${o.v} is odd, but ${o.v} = ${spf(o.v)} × ${o.v / spf(o.v)}, so it is not prime.` }, `${d.p} has only two factors: 1 and ${d.p}.`);
+      out.concrete = `Try to arrange counters in a rectangle (more than one row). A prime number can only make one long row.`;
+      out.pictorial = comps.filter(n => n > 1).map(n => `<p class="cap">${n} = ${spf(n)} rows of ${n / spf(n)}</p>${dots(n)}`).join('') + (d.p <= 40 ? `<p class="cap">${d.p}: one row only</p>${dots(d.p)}` : '');
+      if (!out.pictorial) out.pictorial = `<p class="cap">1 is a single counter: only one factor.</p>${dots(1)}`;
+      out.abstract = `${d.p} = 1 × ${d.p} only, so ${d.p} is prime. ${comps.map(n => (n === 1 ? '1 is not prime.' : `${n} = ${spf(n)} × ${n / spf(n)}.`)).join(' ')}`;
+    } else if (k === 'divis') {
+      const dv = d.dv, test = n => (dv === 4 ? `last two digits ${String(n).slice(-2)}: ${+String(n).slice(-2) % 4 === 0 ? 'divisible by 4 ✓' : 'not divisible by 4 ✗'}` : dv === 6 ? `${n % 2 ? 'odd ✗' : 'even ✓'}, digit sum ${dsum(n)} ${dsum(n) % 3 ? '✗' : '✓'}` : `digit sum ${String(n).split('').join(' + ')} = ${dsum(n)} ${dsum(n) % dv ? '✗' : '✓'}`);
+      why({ lastdigit: dv === 4 ? `For 4, check the last two digits, not just the last one.` : `For ${dv}, the last digit does not tell you. Add the digits.`, by3: `${o.v} has digit sum ${dsum(o.v)}: a multiple of 3, but not of 9.`, both6: `${o.v} is ${o.v % 2 ? 'odd' : 'even'} and its digit sum is ${dsum(o.v)}. Divisible by 6 needs both tests.` }, `Use the test for ${dv}.`);
+      out.concrete = dv === 4 ? '100 is divisible by 4, so only the last two digits matter.' : dv === 6 ? '6 = 2 × 3, so the number must pass the test for 2 and the test for 3.' : `10, 100, 1000 are each 1 more than a multiple of ${dv}, so only the digit sum matters.`;
+      out.pictorial = d.nums.map(n => `<p class="ml">${n}: ${test(n)}</p>`).join('');
+      out.abstract = `${ans} ÷ ${dv} = ${ans / dv}`;
+    } else if (k === 'fromidx') {
+      why({ timesindex: `${d.b}<sup>${d.e}</sup> means ${times(Array(d.e).fill(d.b))} = ${d.b ** d.e}, not ${d.b * d.e}.`, swapbase: `${d.b}<sup>${d.e}</sup> is ${d.b} multiplied ${d.e} times, not ${d.e} multiplied ${d.b} times.` }, 'Write the power out in full, then multiply.');
+      out.pictorial = `<p class="grp"><span class="box"><span>${d.b}<sup>${d.e}</sup></span><small>= ${d.b ** d.e}</small></span><span>${d.b ** d.e} × ${d.rest} = ${ans}</span></p>`;
+      out.abstract = `${idx(d.m, true)} = ${times(expand(d.m))} = ${ans}`;
+    } else if (k === 'pf') {
+      why({ missrep: `Multiply it back: ${times(primesOf(d.m))} = ${val(Object.fromEntries(primesOf(d.m).map(p => [p, 1])))}, not ${d.n}. A prime can appear more than once.`, notprime: `${d.q * d.q} is not prime: ${d.q * d.q} = ${d.q} × ${d.q}. Keep dividing until every factor is prime.` }, 'Divide by primes until only primes are left.');
+      out.concrete = `Split ${d.n} into smaller and smaller factors, like breaking a chocolate bar, until no piece can be split again.`;
+      out.pictorial = ladder([d.n]);
+      out.abstract = `${d.n} = ${times(expand(d.m))} = ${idx(d.m, true)}`;
+    } else if (k === 'lpf') {
+      why({ notprime: `${o.v} is a factor, but it is not prime: ${o.v} = ${times(expand(fac(o.v)))}.`, smallest: `${o.v} is the smallest prime factor. The question asks for the largest.` }, 'Break the number into primes and pick the largest.');
+      out.pictorial = ladder([d.n]);
+      out.abstract = `${d.n} = ${idx(fac(d.n), true)}, so the largest prime factor is ${d.P}`;
+    } else if (k === 'hcf2' || k === 'hcf3') {
+      const nums = k === 'hcf2' ? [d.a, d.b] : d.nums, { ds } = ladderParts(nums);
+      why({ nothighest: `${o.v} divides ${k === 'hcf2' ? 'both' : 'all three'}, but it is not the highest. Keep dividing by common primes.`, hcflcm: `${o.v} is the L.C.M. The H.C.F. divides both numbers, so it cannot be bigger than ${Math.min(...nums)}.`, allthree: `${o.v} divides ${nums[0]} and ${nums[1]}, but not ${nums[2]}.` }, 'Divide by common primes. Multiply the divisors.');
+      out.concrete = `Cut ribbons of ${and(nums.map(n => n + ' cm'))} into equal pieces with nothing left over. The longest piece is ${d.h} cm.`;
+      out.pictorial = (k === 'hcf2' ? bars(d.a, d.b, d.h, '') : '') + ladder(nums, 'hcf');
+      out.abstract = `H.C.F. = ${times(ds)} = ${d.h}`;
+    } else if (k === 'hcfidx') {
+      why({ hcfmax: 'For the H.C.F., take the smaller index of each common prime.', notcommon: 'For the H.C.F., use only primes that are in both numbers.' }, 'Common primes only, smaller index.');
+      out.concrete = 'The H.C.F. is the biggest set of prime factors that both numbers share.';
+      out.pictorial = venn(d.A, d.B, idx(d.A), idx(d.B), 'hcf') + '<p class="cap">H.C.F. = the middle part</p>';
+      out.abstract = `H.C.F. = ${idx(d.H, true)}`;
+    } else if (k === 'lcm2') {
+      const { ds, last } = ladderParts([d.a, d.b]), small = d.L / Math.min(d.a, d.b) <= 10;
+      why({ product: `${d.a} × ${d.b} = ${o.v} is a common multiple, but not the least: ${d.a} and ${d.b} share the factor ${d.h}.`, hcflcm: `${o.v} is the H.C.F. The L.C.M. is a multiple of both, so it is at least ${Math.max(d.a, d.b)}.` }, 'Multiply the divisors and the last row.');
+      out.concrete = `Two karts hop along a number line: one hops ${d.a}, the other hops ${d.b}. Where do they first land on the same number?`;
+      out.pictorial = (small ? hops(d.a, d.b, d.L) : '') + ladder([d.a, d.b], 'lcm');
+      out.abstract = `L.C.M. = ${times(ds.concat(last))} = ${d.L}`;
+    } else if (k === 'lcmidx') {
+      why({ lcmmin: 'For the L.C.M., take the larger index of each prime.', allprimes: 'For the L.C.M., use every prime from either number.' }, 'Every prime, larger index.');
+      out.concrete = 'The L.C.M. must contain all the prime factors of each number.';
+      out.pictorial = venn(d.A, d.B, idx(d.A), idx(d.B), 'lcm') + '<p class="cap">L.C.M. = everything in both circles</p>';
+      out.abstract = `L.C.M. = ${idx(d.L, true)}`;
+    } else if (k === 'lcm3') {
+      why({ product: `${d.nums.join(' × ')} = ${o.v} is a common multiple, but not the least.`, allthree: `${o.v} is a multiple of ${d.nums[0]} and ${d.nums[1]}, but not of ${d.nums[2]}.` }, 'Take every prime with its largest index.');
+      out.concrete = `Three karts hop ${and(d.nums)} at a time. Where do all three first land together?`;
+      out.pictorial = d.nums.map(n => `<p class="ml">${n} = ${idx(fac(n), true)}</p>`).join('') + mults(d.nums, d.L);
+      out.abstract = `L.C.M. = ${idx(fac(d.L), true)} = ${d.L}`;
+    } else if (k === 'hl') {
+      why({ product: `${d.a} × ${d.b} = H.C.F. × L.C.M. Divide by the H.C.F. to get the L.C.M.`, forgeth: `${d.m} × ${d.k} is what is left after taking out the H.C.F. Multiply it back: ${d.h} × ${d.m} × ${d.k}.` }, 'H.C.F. × L.C.M. = the product of the two numbers.');
+      out.concrete = `${d.a} = ${d.h} × ${d.m} and ${d.b} = ${d.h} × ${d.k}. They share ${d.h}; the rest is not shared.`;
+      out.pictorial = `<svg viewBox="0 0 440 214" class="venn" role="img" aria-label="Venn diagram"><circle cx="160" cy="112" r="92" class="va"/><circle cx="280" cy="112" r="92" class="vb"/><text x="120" y="14" class="vl">${d.a}</text><text x="320" y="14" class="vl">${d.b}</text><text x="115" y="118" class="vf">${d.m}</text><text x="220" y="118" class="vf">${d.h}</text><text x="325" y="118" class="vf">${d.k}</text></svg><p class="cap">H.C.F. = middle; L.C.M. = all three parts</p>`;
+      out.abstract = `L.C.M. = ${d.a} × ${d.b} ÷ ${d.h} = ${d.h} × ${d.m} × ${d.k} = ${ans}`;
+    } else if (k === 'hcfword') {
+      const small = d.h / spf(d.h);
+      why({ whichone: 'Cutting or sharing into equal groups with nothing left: the group size must divide both numbers, so use the H.C.F.', nothighest: `${small} works, but it is not the largest. Use the H.C.F.`, askedwhat: `${d.h} is the number of pens in each packet. The question asks how many packets.` }, 'Use the H.C.F.');
+      out.concrete = d.v === 'ribbon' ? `Lay the two ribbons side by side and mark pieces of ${d.h} cm on both.` : d.v === 'basket' ? `Each basket gets ${d.a / d.h} oranges and ${d.b / d.h} pears.` : `Each packet has ${d.h} pens: ${d.a / d.h} blue packets and ${d.b / d.h} red packets.`;
+      out.pictorial = bars(d.a, d.b, d.h, d.v === 'ribbon' ? ' cm' : '') + ladder([d.a, d.b], 'hcf');
+      out.abstract = d.v === 'packets' ? `H.C.F. = ${d.h}; packets = ${d.a} ÷ ${d.h} + ${d.b} ÷ ${d.h} = ${d.m} + ${d.k} = ${ans}` : `H.C.F. of ${d.a} and ${d.b} = ${ans}`;
+    } else if (k === 'lcmword') {
+      why({ whichone: 'Waiting until two things happen together again: you need a common multiple, so use the L.C.M.', product: `${d.a} × ${d.b} is a common multiple, but not the first one.` }, 'Use the L.C.M.');
+      out.concrete = d.v === 'lights' ? `List the flash times of each light. Find the first time on both lists.` : `List the times each bus comes. Find the first time on both lists.`;
+      out.pictorial = (d.L / d.a <= 10 ? hops(d.a, d.b, d.L) : '') + mults([d.a, d.b], d.L);
+      out.abstract = d.v === 'lights' ? `L.C.M. of ${d.a} and ${d.b} = ${d.L} seconds` : `L.C.M. of ${d.a} and ${d.b} = ${d.L} minutes; ${clock(d.st)} + ${d.L} minutes = ${ans}`;
+    } else if (k === 'remword') {
+      why({ remainder: `${d.L} divides exactly, with remainder 0. Add the remainder ${d.r}.`, product: `${d.nums.join(' × ')} is a common multiple, but not the least one.` }, 'Find the L.C.M., then add the remainder.');
+      out.concrete = `${d.L} sweets share exactly into groups of ${or(d.nums)}. Add ${d.r} more sweet${d.r > 1 ? 's' : ''}: ${d.r} ${d.r > 1 ? 'are' : 'is'} left over each time.`;
+      out.pictorial = mults(d.nums, d.L);
+      out.abstract = `L.C.M. = ${d.L}; ${d.L} + ${d.r} = ${ans}`;
+    }
+    return out;
+  }
+
+  // Strategy tips: point at the method, never at the answer.
+  function hint(q) {
+    const k = q.kind, d = q.d;
+    if (k === 'pow') return `Multiply ${d.b} by itself, ${d.n} times in all.`;
+    if (k === 'prime') return 'A prime has exactly two factors: 1 and itself. Try dividing each number by 3, 7 and 11.';
+    if (k === 'divis') return d.dv === 4 ? 'Divisible by 4: look at the last two digits.' : d.dv === 6 ? 'Divisible by 6: even, and digit sum a multiple of 3.' : `Divisible by ${d.dv}: add the digits.`;
+    if (k === 'fromidx') return 'Work out the power first, then multiply.';
+    if (k === 'pf') return 'Use short division: keep dividing by primes. Multiply your answer back to check.';
+    if (k === 'lpf') return 'Divide by 2, 3, 5 … until only primes are left. Then pick the largest.';
+    if (k === 'hcf2' || k === 'hcf3') return 'Short division: divide by primes that go into every number. Multiply the divisors.';
+    if (k === 'hcfidx') return 'H.C.F.: primes in both numbers only, each with the smaller index.';
+    if (k === 'lcm2') return 'Short division: multiply the divisors AND the numbers in the last row.';
+    if (k === 'lcmidx') return 'L.C.M.: every prime from either number, each with the larger index.';
+    if (k === 'lcm3') return 'List multiples of the biggest number. Find the first one the others divide.';
+    if (k === 'hl') return 'H.C.F. × L.C.M. = the product of the two numbers.';
+    if (k === 'hcfword') return 'Equal pieces or equal groups, nothing left over: is that H.C.F. or L.C.M.?';
+    if (k === 'lcmword') return 'Happening together again: is that H.C.F. or L.C.M.?';
+    if (k === 'remword') return 'Find the L.C.M. first. Then think about the remainder.';
+    return 'Break the numbers into prime factors.';
+  }
+
+  // Level cards: the rule first, with a worked example.
+  const CARDS = [
+    { rule: '3<sup>4</sup> means 3 × 3 × 3 × 3. A <b>prime number</b> has exactly two factors: 1 and itself. 1 is not prime.', pic: chain(3, 4), ex: '7 = 1 × 7 is prime · 9 = 3 × 3 is not' },
+    { rule: 'Short division: keep dividing by <b>primes</b> until a prime is left.', pic: ladder([84]), ex: '84 = 2 × 2 × 3 × 7 = 2<sup>2</sup> × 3 × 7', t: 4.6 },
+    { rule: 'H.C.F.: divide by primes that go into <b>every</b> number. Multiply the <b>divisors</b>.', pic: ladder([56, 84], 'hcf'), ex: 'H.C.F. = 2 × 2 × 7 = 28', t: 4.6 },
+    { rule: 'L.C.M.: multiply the divisors <b>and</b> the last row.', pic: ladder([12, 18], 'lcm'), ex: 'L.C.M. = 2 × 3 × 2 × 3 = 36', t: 4.6 },
+    { rule: 'Equal pieces or groups, nothing left over → <b>H.C.F.</b> Happening together again → <b>L.C.M.</b>', ex: 'Ribbons of 12 cm and 18 cm → pieces of 6 cm<br>Lights every 4 s and 6 s → together at 12 s' },
+  ];
+
+  const LADDER = [['pow', 'pow', 'prime', 'prime', 'divis'], ['pf', 'pf', 'lpf', 'fromidx'], ['hcf2', 'hcf2', 'hcfidx', 'hcf3'], ['lcm2', 'lcm2', 'lcmidx', 'lcm3', 'hl']];
+  function race() {
+    const kinds = [];
+    for (let l = 0; l < 4; l++) {
+      let three = shuffle([...LADDER[l]]).slice(0, 3);
+      for (let t = 0; t < 20 && new Set(three).size < 2; t++) three = shuffle([...LADDER[l]]).slice(0, 3);
+      kinds.push(...three);
+    }
+    kinds.push(...shuffle(['hcfword', 'lcmword', pick(['remword', 'hcfword', 'lcmword'])]));
+    return kinds.map(k => build(k));
+  }
+  const { build, practice, summary } = kit(KINDS, TAGS, SKILLS);
+
+  globalThis.RallyHCF = { hint, KINDS, TAGS, SKILLS, LEVELS, CARDS, build, race, practice, summary, explain, numberLine, topic: 'hcf', NAME: 'H.C.F. and L.C.M.', gcd, lcm, fac, isPrime };
+})();
+</script>
+<script>
+{
+// Two topics share one game. E is the engine of the chosen topic.
+const TOPICS = { dn: window.RallyEngine, hcf: window.RallyHCF };
+const TOPIC_TEXT = {
+  dn: { small: 'Number Line', lede: 'Steer into the gate with the right answer. 15 questions over 3 laps, from ordering numbers up to powers.' },
+  hcf: { small: 'H.C.F. &amp; L.C.M.', lede: 'Steer into the gate with the right answer. 15 questions over 3 laps, from powers and primes up to H.C.F. and L.C.M. problems.' },
+};
+let E = TOPICS.dn;
+const $ = id => document.getElementById(id);
+const game = $('game'), veil = $('veil'), mid = $('mid'), tools = $('tools');
+const RM = matchMedia('(prefers-reduced-motion: reduce)');
+const store = {
+  get(k, d) { try { const v = localStorage.getItem('nlr.' + k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem('nlr.' + k, JSON.stringify(v)); } catch (e) {} },
+};
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const SPEEDS = { slow: [14, 20], normal: [9, 13], fast: [6, 9] };
+const LANE = ['#f0524a', '#f4a81d', '#11a0b2'], LETTER = ['A', 'B', 'C'];
+const CHARS = [
+  { id: 'bao', name: 'Bao', type: 'panda', line: 'Calm and steady', head: '#ffffff', body: '#3dbb5b', dark: '#2a9545', stripe: '#ffffff', suit: '#1c5c30', wing: '#1c5c30', band: '#ffc83d' },
+  { id: 'pip', name: 'Pip', type: 'penguin', line: 'Loves numbers below zero', head: '#1f2a3a', body: '#3c7bf0', dark: '#2a5fc8', stripe: '#ffffff', suit: '#173d84', wing: '#173d84', band: '#ffc83d' },
+  { id: 'mango', name: 'Mango', type: 'fox', line: 'Quick on every corner', head: '#f28a30', body: '#ff8a2a', dark: '#de6b10', stripe: '#14304d', suit: '#14304d', wing: '#14304d', band: '#ffffff' },
+  { id: 'coco', name: 'Coco', type: 'cat', line: 'Always lands on the right number', head: '#a3acb7', body: '#f25ba8', dark: '#d03d88', stripe: '#ffffff', suit: '#7c1f52', wing: '#7c1f52', band: '#ffffff' },
+  { id: 'zip', name: 'Zip', type: 'robot', line: 'Beep! Checks every sign', head: '#cfd8e0', body: '#11a0b2', dark: '#0b7d8b', stripe: '#ffffff', suit: '#0b4f59', wing: '#0b4f59', band: '#f0524a' },
+  { id: 'shelly', name: 'Shelly', type: 'turtle', line: 'Slow and steady wins', head: '#7cc46a', body: '#ffc83d', dark: '#e3a11a', stripe: '#14304d', suit: '#14304d', wing: '#14304d', band: '#f0524a' },
+  { id: 'rex', name: 'Rex', type: 'dino', line: 'Big steps on the number line', head: '#a77df0', body: '#8e5be8', dark: '#6c3fc4', stripe: '#ffffff', suit: '#3f2380', wing: '#3f2380', band: '#ffc83d' },
+  { id: 'lulu', name: 'Lulu', type: 'bunny', line: 'Hops left and right', head: '#f6f1e8', body: '#f0524a', dark: '#c93a33', stripe: '#ffffff', suit: '#7a1f1b', wing: '#7a1f1b', band: '#ffc83d' },
+];
+const CH = id => CHARS.find(c => c.id === id) || CHARS[0];
+const ACC = [0.9, 0.8, 0.7, 0.6, 0.5];
+const START_D = [1.4, 0.9, 0.45, -0.45, -0.9], RLANE = [-0.6, 0.6, 1.2, -1.2, 0];
+const ord = n => n + (n === 1 ? 'st' : n === 2 ? 'nd' : n === 3 ? 'rd' : 'th');
+const hash = n => { let h = Math.imul(n | 0, 2654435761) ^ 0x5bd1e995; h = Math.imul(h ^ (h >>> 15), 2246822507); return (h ^ (h >>> 13)) >>> 0; };
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); const t = a[i]; a[i] = a[j]; a[j] = t; } return a; };
+
+const ICON = {
+  star: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6 6.6.8-4.9 4.5 1.3 6.5L12 17l-5.9 3.3 1.3-6.5L2.5 9.3l6.6-.8z" fill="#f4a81d"/></svg>',
+  flame: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c1 4 6 6 6 12a6 6 0 0 1-12 0c0-3 2-5 3-6 0 2 1 3 2 3 0-4-1-6 1-9z" fill="#ffb02e"/><path d="M12 12c2 2 3 3 3 5a3 3 0 0 1-6 0c0-2 2-3 3-5z" fill="#fff3b0"/></svg>',
+  medal: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 2h4l1 5-3 1zM17 2h-4l-1 5 3 1z" fill="#3c7bf0"/><circle cx="12" cy="15" r="7" fill="#f4a81d"/><circle cx="12" cy="15" r="4.2" fill="#ffd34d"/></svg>',
+  up: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 9h-5v9H9v-9H4z" fill="#15803d"/></svg>',
+  flag: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 2v20" stroke="#14304d" stroke-width="2.4"/><path d="M6 3h13l-3 5 3 5H6z" fill="#f0524a"/></svg>',
+};
+const CROWN = '<svg class="crown" viewBox="0 0 24 16" aria-hidden="true"><path d="M2 14L1 3l6 5 5-7 5 7 6-5-1 11z" fill="#ffc83d" stroke="#b07a00" stroke-width="1.2"/></svg>';
+
+// A racer's face, front view, for menus, the HUD and the race strip.
+function face(c, mood) {
+  mood = mood || 'happy';
+  const t = c.type, h = c.head, robot = t === 'robot', D = '#1d2129';
+  let s = '';
+  if (t === 'panda') s += `<circle cx="23" cy="27" r="13" fill="${D}"/><circle cx="77" cy="27" r="13" fill="${D}"/>`;
+  else if (t === 'fox' || t === 'cat') {
+    const inner = t === 'fox' ? '#3a2a22' : '#f6a9c0';
+    s += `<path d="M17 46L21 7L46 27Z" fill="${h}"/><path d="M83 46L79 7L54 27Z" fill="${h}"/><path d="M24 33L25 16L38 27Z" fill="${inner}"/><path d="M76 33L75 16L62 27Z" fill="${inner}"/>`;
+  } else if (t === 'bunny') s += `<ellipse cx="37" cy="22" rx="9" ry="20" fill="${h}"/><ellipse cx="63" cy="22" rx="9" ry="20" fill="${h}"/><ellipse cx="37" cy="24" rx="4.5" ry="13" fill="#f6a9c0"/><ellipse cx="63" cy="24" rx="4.5" ry="13" fill="#f6a9c0"/>`;
+  else if (robot) s += `<path d="M50 24V10" stroke="#5d6676" stroke-width="4"/><circle cx="50" cy="9" r="6" fill="#f0524a"/>`;
+  else if (t === 'dino') s += `<path d="M28 34L33 14L42 28L50 8L58 28L67 14L72 34Z" fill="#c9adf8"/>`;
+  s += robot ? `<rect x="17" y="24" width="66" height="62" rx="17" fill="${h}"/><circle cx="16" cy="56" r="5" fill="#8a96a3"/><circle cx="84" cy="56" r="5" fill="#8a96a3"/>` : `<circle cx="50" cy="57" r="32" fill="${h}"/>`;
+  if (t === 'penguin') s += `<path d="M50 45C41 32 24 38 25 58C26 77 39 86 50 86C61 86 74 77 75 58C76 38 59 32 50 45Z" fill="#fff"/>`;
+  if (t === 'fox') s += `<path d="M20 62Q36 60 50 73Q64 60 80 62Q71 87 50 89Q29 87 20 62Z" fill="#fff4e6"/>`;
+  if (t === 'panda') s += `<ellipse cx="37" cy="55" rx="9" ry="11.5" transform="rotate(28 37 55)" fill="${D}"/><ellipse cx="63" cy="55" rx="9" ry="11.5" transform="rotate(-28 63 55)" fill="${D}"/>`;
+  if (t === 'turtle') s += `<circle cx="34" cy="38" r="4" fill="#5fa34f"/><circle cx="65" cy="37" r="5" fill="#5fa34f"/><circle cx="52" cy="31" r="3" fill="#5fa34f"/>`;
+  if (!robot) s += `<circle cx="28" cy="68" r="5.5" fill="#ff8fa3" opacity=".55"/><circle cx="72" cy="68" r="5.5" fill="#ff8fa3" opacity=".55"/>`;
+  const EC = robot ? '#19c3d6' : t === 'panda' ? '#fff' : D;
+  if (mood === 'cool') s += `<path d="M23 49h54v4c0 6-4 10-10 10h-6c-5 0-7-4-11-6-4 2-6 6-11 6h-6c-6 0-10-4-10-10z" fill="#14304d"/><path d="M29 52h9" stroke="#fff" stroke-width="2.5" stroke-linecap="round" opacity=".7"/>`;
+  else if (mood === 'yay') s += `<path d="M32 57Q38 48 44 57M56 57Q62 48 68 57" stroke="${EC}" stroke-width="4.5" fill="none" stroke-linecap="round"/>`;
+  else if (mood === 'oops') s += `<path d="M33 50L43 56L33 62M67 50L57 56L67 62" stroke="${EC}" stroke-width="4.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`;
+  else if (robot) s += `<rect x="30" y="48" width="14" height="13" rx="3.5" fill="${EC}"/><rect x="56" y="48" width="14" height="13" rx="3.5" fill="${EC}"/>`;
+  else s += `<circle cx="38" cy="55" r="5.5" fill="${EC}"/><circle cx="62" cy="55" r="5.5" fill="${EC}"/>` + (t === 'panda' ? `<circle cx="38" cy="55" r="2.6" fill="${D}"/><circle cx="62" cy="55" r="2.6" fill="${D}"/>` : `<circle cx="39.8" cy="53" r="1.8" fill="#fff"/><circle cx="63.8" cy="53" r="1.8" fill="#fff"/>`);
+  if (t === 'penguin') s += `<path d="M44 63h12l-6 8z" fill="#f4a81d"/>`;
+  else if (t === 'fox' || t === 'panda') s += `<ellipse cx="50" cy="66" rx="4.5" ry="3.2" fill="${D}"/>`;
+  else if (t === 'cat' || t === 'bunny') s += `<path d="M46 64h8l-4 4z" fill="#f2789a"/>`;
+  else if (t === 'dino') s += `<circle cx="45" cy="66" r="1.8" fill="${D}"/><circle cx="55" cy="66" r="1.8" fill="${D}"/>`;
+  if (t === 'cat') s += `<path d="M19 66l13 2M19 73l13-1M81 66l-13 2M81 73l-13-1" stroke="#5d6676" stroke-width="1.8" stroke-linecap="round"/>`;
+  const M = '#7a2230', my = t === 'penguin' ? 78 : 75;
+  if (robot) s += mood === 'oops' ? `<rect x="40" y="71" width="20" height="6" rx="3" fill="#5d6676"/>` : `<path d="M38 70h24v5a6 6 0 0 1-6 6H44a6 6 0 0 1-6-6z" fill="#5d6676"/><path d="M44 70v11M50 70v11M56 70v11" stroke="${h}" stroke-width="2"/>`;
+  else if (mood === 'yay') s += `<path d="M41 ${my - 4}Q50 ${my + 11} 59 ${my - 4}Z" fill="${M}"/>`;
+  else if (mood === 'oops') s += `<ellipse cx="50" cy="${my}" rx="4.5" ry="5" fill="${M}"/>`;
+  else if (mood === 'cool') s += `<path d="M43 ${my - 1}Q53 ${my + 5} 60 ${my - 4}" stroke="${M}" stroke-width="3.5" fill="none" stroke-linecap="round"/>`;
+  else s += `<path d="M42 ${my - 3}Q50 ${my + 4} 58 ${my - 3}" stroke="${M}" stroke-width="3.5" fill="none" stroke-linecap="round"/>`;
+  return `<svg viewBox="0 0 100 100" aria-hidden="true">${s}</svg>`;
+}
+const faceSpan = (c, mood, cls) => `<span class="face${cls ? ' ' + cls : ''}" style="background:${c.body}">${face(c, mood)}</span>`;
+
+// Projection: z is depth in road units, the player sits at ZCAR.
+const ZK = 10, ZCAR = 2.4, ZSPAWN = 46;
+const sc = z => 1 / (1 + Math.max(z, -6) / ZK);
+// The drawing code reads these; use(side) points them at one half before it draws or moves anything.
+let cx, W = 1, H = 1, DPR = 1, hy = 300, yCar = 600, KY = 1, HW = 1, LW = 1, seaH = 20, V, P, ME, SD;
+const Y = z => hy + KY * sc(z), hw = z => HW * sc(z);
+const LX = (z, l) => W / 2 + ((l - 1) * 2 * hw(z)) / 3;
+const KS = z => ((sc(z) / sc(ZCAR)) * LW) / 100;
+
+const chars0 = store.get('chars', ['bao', 'pip']);
+const G = { mode: store.get('mode', 1) === 2 ? 2 : 1, speed: 'slow', sound: store.get('sound', false) === true, best: store.get('best', null), chars: Array.isArray(chars0) && chars0.length === 2 ? chars0.slice() : ['bao', 'pip'], race: null, paused: false, screen: 'start', q: 1, ready: [false, false], usedGo: [false, false], usedHelp: [false, false], coachN: [0, 0], cpu: store.get('cpu', true) !== false };
+if (G.chars[0] === G.chars[1]) G.chars[1] = CHARS.find(c => c.id !== G.chars[0]).id;
+
+const STAR_SVG = ICON.star.replace('<svg', '<svg role="img" aria-label="Stars"');
+const sideHTML = p => `<canvas aria-hidden="true"></canvas>
+<header class="top">
+  <div class="who"><span class="face"></span><span class="nm"><b class="name"></b><b class="pos">1st</b></span><span class="fl" hidden>${ICON.flame}<b></b></span></div>
+  <section class="card idle" aria-label="Question${p ? ' for player 2' : ''}">
+    <div class="qtop"><span class="lvl"></span><span class="hint"></span><button class="help" aria-pressed="false">💡 Help</button></div>
+    <p class="q" aria-live="polite">Get ready…</p>
+    <p class="tip" hidden></p>
+    <div class="timer" aria-hidden="true"><i></i></div>
+  </section>
+  <div class="stats"><div class="pill lap"><small>Lap</small><b class="lp">1/3</b></div><div class="pill"><small>Q</small><b class="qn">1/15</b></div><div class="pill"><small>${STAR_SVG}</small><b class="sc">0</b></div></div>
+</header>
+<div class="bar idle" role="group" aria-label="Answers: tap one to steer there">
+  ${[0, 1, 2].map(l => `<button class="opt" data-l="${l}" aria-pressed="${l === 1}"><i>${LETTER[l]}</i><span></span></button>`).join('')}
+  <button class="go" aria-pressed="false"><b>Go!</b><small>⚡ Turbo</small></button>
+  <p class="coach" hidden></p>
+</div>
+<div class="toast" role="status"></div>
+<div class="wait" hidden></div>
+<div class="lvlc" hidden aria-live="polite"></div>
+<div class="pick" hidden>
+  <p class="ptag">Player ${p + 1}</p>
+  <h2>Choose your racer</h2>
+  <div class="chars" role="radiogroup" aria-label="Racers">${CHARS.map(c => `<button class="ch" role="radio" data-c="${c.id}" aria-checked="false">${faceSpan(c)}<span>${c.name}</span><i class="tk" hidden></i></button>`).join('')}</div>
+  <p class="blurb"></p>
+  <div class="prow"><button class="toggle back">Back</button><button class="ready" aria-pressed="false">Ready!</button></div>
+  <p class="keys"></p>
+</div>
+<div class="fb" hidden role="dialog" aria-label="Feedback"><div class="fbc"></div></div>`;
+
+const S = [0, 1].map(p => {
+  const el = $('s' + p);
+  el.innerHTML = sideHTML(p);
+  const q = s => el.querySelector(s);
+  const cv = q('canvas');
+  return {
+    p, el, cv, cx: cv.getContext('2d'), opts: [...el.querySelectorAll('.opt')], go: q('.go'), card: q('.card'), qEl: q('.q'), lvl: q('.lvl'), hint: q('.hint'), tbar: q('.timer i'),
+    lp: q('.lp'), qn: q('.qn'), sc: q('.sc'), face: q('.who .face'), name: q('.name'), pos: q('.pos'), fl: q('.fl'), toastEl: q('.toast'), wait: q('.wait'),
+    pick: q('.pick'), chs: [...el.querySelectorAll('.ch')], blurb: q('.blurb'), readyB: q('.ready'), backB: q('.back'), keys: q('.pick .keys'), fb: q('.fb'), fbc: q('.fbc'), bar: q('.bar'), coach: q('.coach'), helpB: q('.help'), tip: q('.tip'), lvlc: q('.lvlc'), stats: q('.stats'), top: q('.top'),
+    W: 1, H: 1, DPR: 1, hy: 300, yCar: 600, KY: 1, HW: 1, LW: 1, seaH: 20, u: 16,
+    V: { t: p * 3, off: p * 37, v: 6, lane: 1, px: 1, gates: null, finish: null, boost: 0, shake: 0, dust: 0, hint: '', mood: 'happy', moodT: 0, ol: 1 },
+    P: [], c: CH(G.chars[p]),
+  };
+});
+const active = () => S.slice(0, G.mode);
+function use(s) { SD = s; cx = s.cx; W = s.W; H = s.H; DPR = s.DPR; hy = s.hy; yCar = s.yCar; KY = s.KY; HW = s.HW; LW = s.LW; seaH = s.seaH; V = s.V; P = s.P; ME = s.c; }
+
+function layout() {
+  const GW = Math.max(1, game.clientWidth), GH = Math.max(1, game.clientHeight), two = G.mode === 2;
+  game.classList.toggle('two', two); game.classList.toggle('one', !two);
+  game.style.setProperty('--mw', (two ? Math.round(clamp(GW * 0.045, 46, 84)) : 0) + 'px');
+  game.style.setProperty('--gu', clamp(Math.min(GW / 42, GH / 38), 13, 26).toFixed(2) + 'px');
+  if (two && tools.parentNode !== mid) mid.insertBefore(tools, mid.firstChild);
+  if (!two && tools.parentNode !== S[0].stats) S[0].stats.appendChild(tools);
+  const list = active();
+  for (const s of list) {
+    s.W = Math.max(1, s.el.clientWidth); s.H = Math.max(1, s.el.clientHeight);
+    s.u = clamp(Math.min(s.W / 30, s.H / 36), 12.5, 28);
+    s.el.style.fontSize = s.u.toFixed(2) + 'px';
+    s.el.classList.toggle('narrow', s.W / s.u < 40);
+    s.el.classList.toggle('slim', s.W / s.u < 31);
+  }
+  G.trackH = $('track').clientHeight; G.tokH = $('tok0').offsetHeight || 30;
+  // Pixel budget for both canvases; drops further if frames run slow.
+  const area = list.reduce((a, s) => a + s.W * s.H, 0);
+  const dpr = Math.min(window.devicePixelRatio || 1, 2, Math.sqrt((3.2e6 * G.q) / area));
+  const menu = game.classList.contains('menu');
+  for (const s of list) {
+    s.DPR = Math.max(0.5, dpr);
+    const cw = Math.round(s.W * s.DPR), ch = Math.round(s.H * s.DPR);
+    if (s.cv.width !== cw || s.cv.height !== ch) { s.cv.width = cw; s.cv.height = ch; }
+    s.seaH = clamp(s.H * 0.035, 14, 30);
+    const r0 = s.el.getBoundingClientRect();
+    let hb = s.H * 0.36;
+    if (!s.pick.hidden) hb = s.pick.getBoundingClientRect().bottom - r0.top - s.seaH - 10;
+    else if (!menu) hb = s.card.getBoundingClientRect().bottom - r0.top;
+    s.hy = clamp(hb + s.seaH + 28, s.H * 0.28, s.H * (menu ? 0.66 : 0.6));
+    s.yCar = menu ? s.H - Math.max(60, s.H * 0.08) : s.bar.getBoundingClientRect().top - r0.top - s.u * 0.35;
+    s.yCar = Math.max(s.yCar, s.hy + 60);
+    const roadW = Math.min(s.W * 0.94, (s.yCar - s.hy) * 1.9, s.u * 32);
+    s.KY = (s.yCar - s.hy) / sc(ZCAR); s.HW = roadW / 2 / sc(ZCAR); s.LW = roadW / 3;
+    s.el.style.setProperty('--hy', s.hy + 'px');
+  }
+}
+
+/* ---------- drawing ---------- */
+function rr(x, y, w, h, r, f) {
+  r = Math.max(0, Math.min(r, w / 2, h / 2));
+  cx.beginPath(); cx.moveTo(x + r, y); cx.arcTo(x + w, y, x + w, y + h, r); cx.arcTo(x + w, y + h, x, y + h, r);
+  cx.arcTo(x, y + h, x, y, r); cx.arcTo(x, y, x + w, y, r); cx.closePath();
+  if (f) { cx.fillStyle = f; cx.fill(); }
+}
+function circ(x, y, r, f) { cx.beginPath(); cx.arc(x, y, Math.max(0, r), 0, 7); cx.fillStyle = f; cx.fill(); }
+function ell(x, y, rx, ry, f) { cx.beginPath(); cx.ellipse(x, y, Math.max(0, rx), Math.max(0, ry), 0, 0, 7); cx.fillStyle = f; cx.fill(); }
+function poly(p, f) { cx.beginPath(); cx.moveTo(p[0], p[1]); for (let i = 2; i < p.length; i += 2) cx.lineTo(p[i], p[i + 1]); cx.closePath(); cx.fillStyle = f; cx.fill(); }
+// A strip of road between depths z1 (near) and z2 (far), across a..b half-widths.
+function band(z1, z2, a, b, f) { const y1 = Y(z1), y2 = Y(z2), h1 = hw(z1), h2 = hw(z2), c = W / 2; poly([c + a * h1, y1, c + b * h1, y1, c + b * h2, y2, c + a * h2, y2], f); }
+
+function cloud(x, y, w) { ell(x, y, w * 0.5, w * 0.15, '#fff'); circ(x - w * 0.2, y - w * 0.05, w * 0.16, '#fff'); circ(x + w * 0.04, y - w * 0.11, w * 0.22, '#fff'); circ(x + w * 0.27, y - w * 0.03, w * 0.13, '#fff'); }
+function sky() {
+  const sy = hy - seaH, still = RM.matches;
+  let g = cx.createLinearGradient(0, 0, 0, sy);
+  g.addColorStop(0, '#2c96e0'); g.addColorStop(1, '#bde8fb');
+  cx.fillStyle = g; cx.fillRect(0, 0, W, sy + 1);
+  const sx = W * 0.82, syy = Math.max(34, sy - Math.min(74, sy * 0.42));
+  g = cx.createRadialGradient(sx, syy, 6, sx, syy, 120);
+  g.addColorStop(0, 'rgba(255,246,205,.95)'); g.addColorStop(1, 'rgba(255,246,205,0)');
+  cx.fillStyle = g; cx.fillRect(sx - 120, syy - 120, 240, 240);
+  circ(sx, syy, 24, '#fff6c9');
+  cx.globalAlpha = 0.95;
+  for (let i = 0; i < 5; i++) {
+    const w = 80 + ((i * 41) % 60), x = ((i * 0.23 * (W + 260) + (still ? 0 : V.t * (5 + i * 2))) % (W + 260)) - 130;
+    cloud(x, sy * (0.16 + 0.17 * (i % 3)) + 12, w);
+  }
+  cx.globalAlpha = 1;
+  ell(W * 0.16, sy, W * 0.17, seaH * 1.7, '#9bd2c9'); ell(W * 0.26, sy, W * 0.08, seaH * 2.4, '#82c3b8');
+  ell(W * 0.8, sy, W * 0.2, seaH * 1.25, '#a9dad3');
+  rr(W * 0.86 - 3, sy - seaH * 2.1, 6, seaH * 1.4, 2, '#ffffff'); rr(W * 0.86 - 4, sy - seaH * 2.4, 8, seaH * 0.45, 2, '#f0524a');
+  g = cx.createLinearGradient(0, sy, 0, hy);
+  g.addColorStop(0, '#169fbf'); g.addColorStop(1, '#6ad3dc');
+  cx.fillStyle = g; cx.fillRect(0, sy, W, seaH + 1);
+  cx.fillStyle = '#fff';
+  for (let i = 0; i < 16; i++) {
+    const h = hash(i + 7);
+    cx.globalAlpha = still ? 0.5 : 0.35 + 0.3 * Math.sin(V.t * 1.7 + i);
+    cx.fillRect(((h % 1000) / 1000) * W, sy + 3 + (((h >>> 10) % 100) / 100) * (seaH - 7), 8 + (i % 3) * 7, 2);
+  }
+  cx.globalAlpha = 1;
+  const bx = ((0.12 + (still ? 0 : V.t * 0.004)) % 1) * W, by = sy + seaH * 0.5;
+  poly([bx - 9, by, bx + 11, by, bx + 7, by + 5, bx - 5, by + 5], '#ffffff');
+  poly([bx + 1, by - 2, bx + 1, by - 20, bx + 11, by - 2], '#ffffff');
+  poly([bx - 1, by - 2, bx - 1, by - 15, bx - 9, by - 2], '#ffc83d');
+}
+function ground() {
+  let g = cx.createLinearGradient(0, hy, 0, H);
+  g.addColorStop(0, '#f7e2ad'); g.addColorStop(1, '#ecc882');
+  cx.fillStyle = g; cx.fillRect(0, hy, W, H - hy);
+  cx.fillStyle = 'rgba(255,255,255,.9)'; cx.fillRect(0, hy - 2, W, 3);
+  cx.fillStyle = 'rgba(205,160,88,.15)';
+  for (let n = Math.floor((V.off - 4) / 5); ; n++) {
+    const z1 = n * 5 - V.off;
+    if (z1 > 140) break;
+    if (n & 1) continue;
+    const y1 = Y(Math.max(z1, -4)), y2 = Y(z1 + 2.5);
+    cx.fillRect(0, y2, W, y1 - y2);
+  }
+  const near = -4;
+  band(near, 600, -1.1, 1.1, '#f5f3ec');
+  band(near, 600, -1, 1, '#4f576d');
+  for (let n = Math.floor((V.off + near) / 2.4) - 1; ; n++) {
+    const z1 = n * 2.4 - V.off, b = z1 + 1.2;
+    if (z1 > 160) break;
+    if (b < near) continue;
+    const a = Math.max(z1, near);
+    band(a, b, -1.1, -1, '#ec4a43'); band(a, b, 1, 1.1, '#ec4a43'); band(a, b, -1, 1, 'rgba(0,0,0,.07)');
+  }
+  for (let n = Math.floor((V.off + near) / 3.6) - 1; ; n++) {
+    const z1 = n * 3.6 - V.off, b = z1 + 1.6;
+    if (z1 > 160) break;
+    if (b < near) continue;
+    const a = Math.max(z1, near);
+    band(a, b, -1 / 3 - 0.02, -1 / 3 + 0.02, 'rgba(255,255,255,.92)'); band(a, b, 1 / 3 - 0.02, 1 / 3 + 0.02, 'rgba(255,255,255,.92)');
+  }
+  const hh = (yCar - hy) * 0.2;
+  g = cx.createLinearGradient(0, hy, 0, hy + hh);
+  g.addColorStop(0, 'rgba(228,245,247,.85)'); g.addColorStop(1, 'rgba(228,245,247,0)');
+  cx.fillStyle = g; cx.fillRect(0, hy - 1, W, hh + 1);
+}
+const FRONDS = [[-2.95, 46, '#2c8f4e'], [-2.3, 54, '#36a65a'], [-1.6, 40, '#2c8f4e'], [-0.95, 54, '#43b866'], [-0.3, 48, '#36a65a'], [0.3, 40, '#2c8f4e']];
+function leaf(len, col) {
+  cx.beginPath(); cx.moveTo(0, 0); cx.quadraticCurveTo(len * 0.5, -len * 0.34, len, len * 0.28); cx.quadraticCurveTo(len * 0.45, -len * 0.02, 0, 0);
+  cx.fillStyle = col; cx.fill();
+  cx.strokeStyle = 'rgba(20,70,35,.45)'; cx.lineWidth = 1.5; cx.beginPath(); cx.moveTo(0, 0); cx.quadraticCurveTo(len * 0.5, -len * 0.17, len, len * 0.28); cx.stroke();
+}
+function palm(x, y, k, flip) {
+  cx.save(); cx.translate(x, y); cx.scale(k * flip, k);
+  ell(18, 0, 32, 5, 'rgba(150,105,40,.22)');
+  cx.lineCap = 'round';
+  cx.strokeStyle = '#8b5a2b'; cx.lineWidth = 10; cx.beginPath(); cx.moveTo(0, 0); cx.quadraticCurveTo(-2, -55, 20, -100); cx.stroke();
+  cx.strokeStyle = '#b37d45'; cx.lineWidth = 3.5; cx.beginPath(); cx.moveTo(-3, -4); cx.quadraticCurveTo(-5, -55, 16, -97); cx.stroke();
+  cx.strokeStyle = 'rgba(80,50,20,.35)'; cx.lineWidth = 1.6;
+  for (let i = 1; i < 8; i++) {
+    const t = i / 8, px = 2 * (1 - t) * t * -2 + t * t * 20, py = 2 * (1 - t) * t * -55 + t * t * -100;
+    cx.beginPath(); cx.moveTo(px - 5, py); cx.lineTo(px + 5, py + 1.5); cx.stroke();
+  }
+  cx.translate(20, -100);
+  for (const [a, len, col] of FRONDS) { cx.save(); cx.rotate(a); leaf(len, col); cx.restore(); }
+  circ(-3, 4, 5, '#6b4423'); circ(4, 5, 5, '#7a4f2a'); circ(0, 8, 4.5, '#5f3b1d');
+  cx.restore();
+}
+function umbrella(x, y, k, h) {
+  cx.save(); cx.translate(x, y); cx.scale(k, k);
+  ell(0, 0, 36, 6, 'rgba(150,105,40,.22)');
+  rr(-30, -6, 34, 10, 3, ['#ffffff', '#11a0b2', '#f4a81d'][h % 3]);
+  cx.fillStyle = '#ebe5d6'; cx.fillRect(-1.5, -62, 3, 62);
+  const cols = [['#f0524a', '#ffffff'], ['#11a0b2', '#ffffff'], ['#f4a81d', '#ffffff']][(h >>> 3) % 3];
+  cx.save(); cx.beginPath(); cx.ellipse(0, -60, 42, 22, 0, Math.PI, 0); cx.closePath(); cx.clip();
+  for (let i = -4; i < 4; i++) poly([0, -84, i * 12, -58, (i + 1) * 12, -58], cols[(i + 8) % 2]);
+  cx.restore();
+  cx.fillStyle = 'rgba(0,0,0,.12)'; cx.fillRect(-42, -61, 84, 3);
+  cx.restore();
+}
+// The racer seen from behind, sitting in the kart.
+function driver(c) {
+  const t = c.type, h = c.head, D = '#1d2129';
+  if (t === 'turtle') { ell(0, -57, 21, 14, '#4f9a45'); ell(0, -57, 15, 9.5, '#6dbb5a'); cx.strokeStyle = '#3c7d34'; cx.lineWidth = 2; cx.beginPath(); cx.moveTo(-8, -62); cx.lineTo(8, -62); cx.moveTo(-11, -53); cx.lineTo(11, -53); cx.stroke(); }
+  else rr(-19, -60, 38, 24, 11, c.suit);
+  if (t === 'dino') poly([-6, -57, 0, -69, 6, -57], '#c9adf8');
+  if (t === 'panda') { circ(-11, -86, 6, D); circ(11, -86, 6, D); }
+  else if (t === 'fox' || t === 'cat') {
+    poly([-15, -79, -11, -99, -1, -86], h); poly([15, -79, 11, -99, 1, -86], h);
+    if (t === 'fox') { poly([-12.6, -93, -11, -99, -7.5, -94.5], D); poly([12.6, -93, 11, -99, 7.5, -94.5], D); }
+  } else if (t === 'bunny') { ell(-6, -95, 4.5, 14, h); ell(6, -95, 4.5, 14, h); ell(-6, -95, 2, 9, '#f6a9c0'); ell(6, -95, 2, 9, '#f6a9c0'); }
+  else if (t === 'robot') { cx.fillStyle = '#5d6676'; cx.fillRect(-1.5, -99, 3, 12); circ(0, -100, 3.5, '#f0524a'); }
+  else if (t === 'dino') { poly([-9, -84, -5, -96, -1, -86], '#c9adf8'); poly([1, -87, 5, -99, 9, -85], '#c9adf8'); }
+  if (t === 'robot') { rr(-15, -88, 30, 28, 8, h); circ(-15, -74, 3, '#8a96a3'); circ(15, -74, 3, '#8a96a3'); }
+  else circ(0, -73, 15, h);
+  rr(-13, -62, 26, 6, 3, c.band);
+  if (t !== 'robot') ell(-6, -80, 5, 3, 'rgba(255,255,255,.45)');
+}
+function kart(x, y, k, c, tilt) {
+  cx.save(); cx.translate(x, y); cx.rotate(tilt); cx.scale(k, k);
+  ell(0, -1, 60, 10, 'rgba(25,35,45,.3)');
+  rr(-41, -50, 14, 16, 4, '#262a33'); rr(27, -50, 14, 16, 4, '#262a33');
+  for (const s of [-1, 1]) { rr(s * 42 - 13, -33, 26, 33, 7, '#1d2129'); rr(s * 42 - 13, -33, 26, 8, 5, '#3a404c'); }
+  cx.beginPath(); cx.moveTo(-34, -9); cx.lineTo(34, -9); cx.quadraticCurveTo(44, -10, 40, -21); cx.lineTo(31, -40); cx.lineTo(-31, -40); cx.lineTo(-40, -21); cx.quadraticCurveTo(-44, -10, -34, -9); cx.closePath();
+  cx.fillStyle = c.body; cx.fill();
+  cx.save(); cx.clip(); cx.fillStyle = c.dark; cx.fillRect(-50, -21, 100, 14); cx.fillStyle = c.stripe; cx.fillRect(-8, -42, 16, 36); cx.restore();
+  cx.strokeStyle = 'rgba(255,255,255,.6)'; cx.lineWidth = 2.5; cx.beginPath(); cx.moveTo(-29, -38); cx.lineTo(29, -38); cx.stroke();
+  rr(-27, -16, 54, 8, 4, '#2b303a');
+  circ(-15, -10, 4.5, '#aab2bb'); circ(15, -10, 4.5, '#aab2bb'); circ(-15, -10, 2.2, '#3b414b'); circ(15, -10, 2.2, '#3b414b');
+  driver(c);
+  rr(-28, -45, 5, 7, 2, '#2b303a'); rr(23, -45, 5, 7, 2, '#2b303a');
+  rr(-47, -51, 94, 9, 4, c.wing);
+  cx.fillStyle = 'rgba(255,255,255,.35)'; cx.fillRect(-43, -50, 86, 2);
+  cx.restore();
+}
+function player() {
+  const still = RM.matches, x = LX(ZCAR, V.px), k = KS(ZCAR) * 0.8, R = G.race;
+  const idle = R && R.phase === 'count';
+  const b = still ? 0 : idle ? Math.sin(V.t * 40) * 0.8 : Math.sin(V.t * 18) * Math.min(1.4, V.v / 10);
+  let tilt = Math.max(-0.22, Math.min(0.22, (V.lane - V.px) * 0.3));
+  if (V.shake > 0 && !still) tilt += Math.sin(V.t * 30) * 0.25 * V.shake;
+  if (V.boost > 0 && !still) for (const s of [-1, 1]) { const f = 0.75 + 0.25 * Math.sin(V.t * 40 + s); ell(x + s * 15 * k, yCar - 6 * k, 6 * k, 13 * k * f, 'rgba(255,170,40,.85)'); ell(x + s * 15 * k, yCar - 8 * k, 3 * k, 7 * k * f, '#fff3b0'); }
+  kart(x, yCar + b, k, ME, tilt);
+}
+function gates() {
+  const g = V.gates, z = Math.max(g.z, -0.5), q = g.q, R = G.race, y = Y(z), lw = (2 * hw(z)) / 3, bw = lw * 0.86, bh = bw * 0.46, ph = bw * 0.78;
+  cx.textAlign = 'center'; cx.textBaseline = 'middle';
+  for (let l = 0; l < 3; l++) {
+    const x = LX(z, l), top = y - ph - bh, pw = Math.max(1.5, bw * 0.045);
+    let fill = '#ffffff', edge = LANE[l];
+    if (g.res) { if (l === q.ans) { fill = '#dcf7e7'; edge = '#1f9d57'; } else if (l === g.res.ci) { fill = '#fde2df'; edge = '#e0453c'; } }
+    ell(x, y, bw * 0.4, Math.max(1, bw * 0.045), 'rgba(25,35,45,.18)');
+    cx.fillStyle = '#5d6676'; cx.fillRect(x - bw * 0.34 - pw / 2, top + bh - 1, pw, ph + 1); cx.fillRect(x + bw * 0.34 - pw / 2, top + bh - 1, pw, ph + 1);
+    if (!g.res && l === V.lane && R && R.phase === 'q' && R.pl[SD.p].sub === 'ask') rr(x - bw * 0.56, top - bw * 0.06, bw * 1.12, bh + bw * 0.12, bh * 0.32, 'rgba(255,211,77,.9)');
+    rr(x - bw / 2, top + bw * 0.035, bw, bh, bh * 0.22, 'rgba(15,35,55,.25)');
+    rr(x - bw / 2, top, bw, bh, bh * 0.22, edge);
+    const e = Math.max(1.5, bw * 0.045);
+    rr(x - bw / 2 + e, top + e, bw - 2 * e, bh - 2 * e, bh * 0.22 - e, fill);
+    const r = bh * 0.24;
+    circ(x, top, r, edge);
+    if (r > 5) { cx.fillStyle = '#fff'; cx.font = `700 ${r * 1.25}px Fredoka, sans-serif`; cx.fillText(LETTER[l], x, top + r * 0.06); }
+    const t = q.opts[l].t;
+    let fs = bh * 0.48;
+    cx.font = `800 ${fs}px Nunito, sans-serif`;
+    const mw = cx.measureText(t).width, room = bw * 0.84;
+    if (mw > room) { fs *= room / mw; cx.font = `800 ${fs}px Nunito, sans-serif`; }
+    if (fs > 4) { cx.fillStyle = '#14304d'; cx.fillText(t, x, top + bh * 0.58); }
+  }
+}
+function finishLine() {
+  const z = V.finish.z, y = Y(z), h = hw(z), c = W / 2, n = 12;
+  for (let i = 0; i < n; i++) for (let r = 0; r < 2; r++) band(z + r * 0.35, z + (r + 1) * 0.35, -1 + (2 * i) / n, -1 + (2 * (i + 1)) / n, (i + r) % 2 ? '#1d2129' : '#ffffff');
+  const ph = h * 1.25, pw = Math.max(2, h * 0.05), x1 = c - h * 1.18, x2 = c + h * 1.18, bh = h * 0.18, m = 16, cw = (x2 - x1) / m;
+  cx.fillStyle = '#5d6676'; cx.fillRect(x1 - pw / 2, y - ph, pw, ph); cx.fillRect(x2 - pw / 2, y - ph, pw, ph);
+  for (let i = 0; i < m; i++) for (let r = 0; r < 2; r++) { cx.fillStyle = (i + r) % 2 ? '#1d2129' : '#ffffff'; cx.fillRect(x1 + i * cw, y - ph + (r * bh) / 2, cw + 0.5, bh / 2 + 0.5); }
+}
+function roadside(kind, z, side, lat, h) {
+  const x = W / 2 + side * hw(z) * lat, y = Y(z), k = KS(z);
+  if (x < -240 || x > W + 240) return;
+  if (kind < 3) palm(x, y, k * (1.7 + (h % 7) / 10), side);
+  else umbrella(x, y, k * 1.1, h);
+}
+function sprites() {
+  const list = [], R = G.race, me = R ? R.pl[SD.p] : null;
+  for (let n = Math.floor((V.off - 3) / 5.5); ; n++) {
+    const z = n * 5.5 - V.off;
+    if (z > 110) break;
+    if (z < -2.5) continue;
+    const h = hash(n), kind = h % 6;
+    if (kind > 3) continue;
+    list.push({ z, d: () => roadside(kind, z, (h >>> 4) & 1 ? 1 : -1, 1.3 + ((h >>> 6) % 80) / 100, h) });
+  }
+  const addKart = (z, l, c, w) => { if (z < ZCAR - 2.6 || z > 70) return; list.push({ z, d: () => kart(LX(z, l), Y(z), KS(z) * 0.8, c, w * 0.03) }); };
+  if (R && R.ai) R.ai.ch.forEach((c, j) => { const w = Math.sin(V.t * 0.7 + j * 1.9); addKart(ZCAR + (R.ai.drd[j] - me.dpd) * 7, 1 + RLANE[j] + w * 0.08, c, w); });
+  else if (!R && G.mode === 1) CHARS.filter(c => c.id !== ME.id).slice(0, 5).forEach((c, j) => { const w = Math.sin(V.t * 0.7 + j * 1.9); addKart(ZCAR + START_D[j] * 7, 1 + RLANE[j] + w * 0.08, c, w); });
+  if (R && G.mode === 2) {
+    // Your friend's kart on your road: ahead when they lead, beside you when level.
+    const o = S[1 - SD.p], z = ZCAR + (R.pl[o.p].dpd - me.dpd) * 7;
+    let l = o.V.px;
+    if (Math.abs(z - ZCAR) < 2.6 && Math.abs(l - V.px) < 1.05) l = V.px <= 1 ? V.px + 1.05 : V.px - 1.05;
+    V.ol += (l - V.ol) * 0.12;
+    addKart(z, V.ol, o.c, Math.sin(V.t * 0.8));
+    if (R.cpu) {
+      // The computer car weaves across the road; it never sits on top of your kart.
+      const zc = ZCAR + (R.cpu.dpd - me.dpd) * 7;
+      let lc = 1 + Math.sin(V.t * 0.45 + 1.3) * 0.75;
+      if (Math.abs(zc - ZCAR) < 2.6 && Math.abs(lc - V.px) < 1.05) lc = V.px <= 1 ? V.px + 1.05 : V.px - 1.05;
+      if (Math.abs(zc - z) < 2.6 && Math.abs(lc - V.ol) < 1.05) lc = V.ol <= 1 ? V.ol + 1.05 : V.ol - 1.05;
+      addKart(zc, lc, R.cpu.c, Math.sin(V.t * 0.9));
+    }
+  }
+  if (V.gates) list.push({ z: Math.max(V.gates.z, ZCAR + 0.01), d: gates }); // your kart always shows through its gate
+  if (V.finish && V.finish.z > -1) list.push({ z: V.finish.z, d: finishLine });
+  list.push({ z: ZCAR, d: player });
+  list.sort((a, b) => b.z - a.z).forEach(s => s.d());
+}
+function star(x, y, r, a, c) {
+  cx.beginPath();
+  for (let i = 0; i < 10; i++) { const d = i % 2 ? r * 0.45 : r, t = a + (i * Math.PI) / 5; cx.lineTo(x + Math.cos(t) * d, y + Math.sin(t) * d); }
+  cx.closePath(); cx.fillStyle = c; cx.fill();
+}
+function emit(p) { if (!RM.matches && P.length < 360) P.push(p); }
+function stars(x, y) {
+  for (let i = 0; i < 18; i++) {
+    const a = -Math.PI / 2 + (Math.random() - 0.5) * 2.4, s = 180 + Math.random() * 260;
+    emit({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, g: 520, life: 0.9, max: 0.9, s: 6 + Math.random() * 7, r: Math.random() * 6, sp: 6, c: i % 3 ? '#ffd34d' : '#ffffff', type: 'star' });
+  }
+}
+function confetti() {
+  const cols = ['#f0524a', '#f4a81d', '#11a0b2', '#3dbb5b', '#8e5be8', '#ffffff'];
+  for (let i = 0; i < 130; i++) emit({ x: Math.random() * W, y: -20 - Math.random() * H * 0.5, vx: (Math.random() - 0.5) * 60, vy: 120 + Math.random() * 160, g: 30, life: 4, max: 4, s: 8 + Math.random() * 6, r: Math.random() * 6, sp: (Math.random() - 0.5) * 10, c: cols[i % 6], type: 'conf' });
+}
+function stepParts(dt) {
+  if (V.v > 2 && !RM.matches) {
+    V.dust += dt * V.v * 0.7;
+    const k = KS(ZCAR) * 0.8;
+    while (V.dust > 1) { V.dust--; emit({ x: LX(ZCAR, V.px) + (Math.random() < 0.5 ? -42 : 42) * k, y: yCar - 3, vx: (Math.random() - 0.5) * 50, vy: 25 + Math.random() * 30, g: -10, life: 0.5, max: 0.5, s: (3 + Math.random() * 5) * k, r: 0, sp: 0, c: 'rgba(240,222,180,.75)', type: 'dust' }); }
+  }
+  for (let i = P.length - 1; i >= 0; i--) {
+    const p = P[i];
+    p.life -= dt;
+    if (p.life <= 0) { P.splice(i, 1); continue; }
+    p.x += p.vx * dt; p.y += p.vy * dt; p.vy += p.g * dt; p.r += p.sp * dt;
+  }
+}
+function drawParts() {
+  for (const p of P) {
+    cx.globalAlpha = Math.min(1, (p.life / p.max) * 2);
+    if (p.type === 'star') star(p.x, p.y, p.s, p.r, p.c);
+    else if (p.type === 'conf') { cx.save(); cx.translate(p.x, p.y); cx.rotate(p.r); cx.fillStyle = p.c; cx.fillRect(-p.s / 2, -p.s / 4, p.s, p.s / 2); cx.restore(); }
+    else circ(p.x, p.y, p.s, p.c);
+  }
+  cx.globalAlpha = 1;
+}
+function speedLines() {
+  if (V.boost <= 0 || RM.matches) return;
+  cx.strokeStyle = `rgba(255,255,255,${Math.min(0.65, V.boost)})`; cx.lineWidth = 3; cx.lineCap = 'round';
+  const R0 = Math.max(W, H);
+  for (let i = 0; i < 16; i++) {
+    const h = hash(i * 31 + 5), side = i % 2 ? 1 : -1, ang = (h % 100) / 100 * 0.9 - 0.15, t = (V.t * 2.4 + (h >>> 8) % 100 / 100) % 1;
+    const dx = Math.cos(ang) * side, dy = Math.sin(ang), r1 = R0 * (0.25 + t * 0.6), r2 = r1 + 30 + t * 70;
+    cx.beginPath(); cx.moveTo(W / 2 + dx * r1, hy + dy * r1); cx.lineTo(W / 2 + dx * r2, hy + dy * r2); cx.stroke();
+  }
+}
+function draw() {
+  for (const s of active()) {
+    use(s);
+    cx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    if (V.shake > 0 && !RM.matches) cx.translate((Math.random() - 0.5) * 14 * V.shake, (Math.random() - 0.5) * 8 * V.shake);
+    sky(); ground(); sprites(); speedLines(); drawParts();
+  }
+}
+
+/* ---------- heads-up display ---------- */
+function panel(id) { for (const p of ['startP', 'pauseP', 'resP']) $(p).hidden = p !== id; veil.hidden = !id; }
+function lanes(s) { s.opts.forEach((b, l) => b.setAttribute('aria-pressed', l === s.V.lane)); }
+function clock(s, rem, total) {
+  s.tbar.style.transform = `scaleX(${clamp(rem / total, 0, 1)})`;
+  const t = rem > 0 ? `Gates in ${Math.ceil(rem)} s` : '';
+  if (t !== s.V.hint) { s.V.hint = t; s.hint.textContent = t; }
+}
+// Two-player racers: both players, plus the computer car when it is switched on.
+function racers() { const R = G.race, a = R.pl.map((pl, p) => ({ p, c: S[p].c, pd: pl.pd })); if (R.cpu) a.push({ p: 'cpu', c: R.cpu.c, pd: R.cpu.pd }); return a; }
+function rankOf(pd) { return 1 + racers().filter(r => r.pd > pd + 1e-6).length; }
+function leader() { const R = G.race; if (!R || G.mode < 2) return -1; const a = racers().sort((x, y) => y.pd - x.pd); return Math.abs(a[0].pd - a[1].pd) < 1e-6 ? -1 : a[0].p; }
+const placeOf = pl => 1 + G.race.ai.rd.filter(d => d > pl.pd).length;
+function stats(s) {
+  const R = G.race;
+  if (!R) return;
+  const pl = R.pl[s.p], n = R.n, laps = Math.ceil(n / 5), i = Math.min(R.i, n - 1);
+  s.lp.textContent = `${Math.min(laps, Math.floor(i / 5) + 1)}/${laps}`;
+  s.qn.textContent = `${Math.min(R.i + 1, n)}/${n}`;
+  s.sc.textContent = pl.score;
+  if (G.mode === 1) s.pos.textContent = ord(placeOf(pl));
+  else { const all = racers(); s.pos.textContent = all.every(r => Math.abs(r.pd - all[0].pd) < 1e-6) ? 'Tied' : ord(rankOf(pl.pd)); }
+  s.fl.hidden = pl.streak < 2; s.fl.querySelector('b').textContent = pl.streak;
+}
+function who(s) { s.name.textContent = s.c.name; s.face.style.background = s.c.body; s.face.innerHTML = face(s.c, s.V.mood); }
+function mood(s, m, t) { s.V.mood = m; s.V.moodT = t || 1.6; s.face.innerHTML = face(s.c, m); }
+function idle(s, text, lvl) { s.card.classList.add('idle'); s.bar.classList.add('idle'); s.qEl.textContent = text; if (lvl) s.lvl.textContent = lvl; clock(s, 0, 1); }
+function toast(s, t, kind, sub) { const el = s.toastEl; el.innerHTML = t + (sub ? `<small>${sub}</small>` : ''); el.className = 'toast' + (kind ? ' ' + kind : ''); void el.offsetWidth; el.classList.add('on'); }
+function strip() {
+  const R = G.race;
+  if (G.mode < 2 || !R) return;
+  let f = R.i / R.n;
+  if (R.phase === 'q') f += R.pl.reduce((a, pl) => a + (pl.sub === 'ask' ? (pl.qt / pl.QT) * 0.8 : 0.9), 0) / R.pl.length / R.n;
+  if (R.phase === 'finish' || R.phase === 'done') f = 1;
+  const ds = R.pl.map(pl => pl.dpd).concat(R.cpu ? [R.cpu.dpd] : []), top = Math.max.apply(null, ds) + 1, l = leader();
+  const pos = ds.map(d => clamp(f, 0, 1) * ((d + 1) / top) * 100);
+  pos.forEach((v, p) => {
+    const t = $('tok' + p);
+    t.style.setProperty('--pos', v.toFixed(2) + '%');
+    t.classList.toggle('lead', l === (p === 2 ? 'cpu' : p));
+  });
+  // The strip is narrow: when the computer kart is level with a player, its label would sit under their faces.
+  if (R.cpu) $('tok2').classList.toggle('near', Math.min(Math.abs(pos[2] - pos[0]), Math.abs(pos[2] - pos[1])) * G.trackH / 100 < G.tokH * 1.3);
+}
+function tokens() {
+  [0, 1].forEach(p => { $('tok' + p).innerHTML = `${faceSpan(S[p].c)}${CROWN}<b>P${p + 1}</b>`; });
+  const R = G.race, t2 = $('tok2');
+  t2.hidden = !(R && R.cpu);
+  if (R && R.cpu) t2.innerHTML = `${faceSpan(R.cpu.c)}${CROWN}<b>CPU</b>`;
+}
+
+/* ---------- menus ---------- */
+function setMode(m) {
+  G.mode = m === 2 ? 2 : 1; store.set('mode', G.mode);
+  document.querySelectorAll('.mode').forEach(b => b.setAttribute('aria-checked', +b.dataset.m === G.mode));
+  $('startBtn').textContent = 'Choose racers';
+  $('cpuT').hidden = G.mode !== 2;
+  layout();
+}
+const bestKey = () => (G.topic === 'dn' ? 'best' : 'best_' + G.topic);
+function setTopic(tp) {
+  G.topic = TOPICS[tp] ? tp : 'dn'; store.set('topic', G.topic); E = TOPICS[G.topic];
+  document.querySelectorAll('.tp').forEach(b => b.setAttribute('aria-checked', b.dataset.t === G.topic));
+  $('tsmall').innerHTML = TOPIC_TEXT[G.topic].small; $('lede').textContent = TOPIC_TEXT[G.topic].lede;
+  G.best = store.get(bestKey(), null);
+  const bl = $('bestLine'); bl.hidden = G.best === null; bl.textContent = `Your best race: ${G.best} out of 15`;
+}
+function setCpu(on) { G.cpu = on; store.set('cpu', on); const b = $('cpuT'); b.setAttribute('aria-pressed', on); b.textContent = on ? 'Computer car: on' : 'Computer car: off'; }
+function clearRace(s) {
+  s.fb.hidden = true; s.wait.hidden = true; s.lvlc.hidden = true; s.coach.hidden = true; s.tip.hidden = true;
+  s.toastEl.className = 'toast'; s.V.gates = null; s.V.finish = null;
+}
+function toStart() {
+  G.screen = 'start'; G.paused = false; G.race = null; wake(false); $('tok2').hidden = true;
+  game.classList.add('menu'); $('count').hidden = true;
+  for (const s of S) clearRace(s);
+  for (const s of S) s.pick.hidden = true;
+  $('mf1').innerHTML = faceSpan(S[0].c);
+  $('mf2').innerHTML = faceSpan(S[0].c) + faceSpan(S[1].c);
+  const b = $('bestLine');
+  b.hidden = G.best === null; b.textContent = `Your best race: ${G.best} out of 15`;
+  panel('startP'); layout();
+}
+// Inside a web page (the department site frames the game): bring the whole game on screen before play.
+function frameInView() {
+  try { const f = window.frameElement; if (f) f.scrollIntoView({ block: 'nearest', behavior: RM.matches ? 'auto' : 'smooth' }); } catch (e) {}
+}
+function toPick() {
+  frameInView();
+  G.screen = 'pick'; G.paused = false; G.race = null; G.ready = [false, false]; wake(false);
+  game.classList.add('menu'); panel(null); $('count').hidden = true;
+  for (const s of S) clearRace(s);
+  if (G.mode === 2 && S[0].c.id === S[1].c.id) { S[1].c = CHARS.filter(c => c.id !== S[0].c.id)[0]; G.chars[1] = S[1].c.id; store.set('chars', G.chars); who(S[1]); }
+  for (const s of active()) {
+    s.pick.hidden = false;
+    s.pick.querySelector('.ptag').hidden = G.mode === 1;
+    s.keys.textContent = G.mode === 1 ? 'Keys: ← → or A B C to steer, Space for Go, H for Help, Enter for Got it, P to pause.' : s.p === 0 ? 'Keys: A S D to steer, W for Go and Got it.' : 'Keys: J K L to steer, I for Go and Got it.';
+    showPick(s);
+  }
+  layout();
+}
+function showPick(s) {
+  const other = G.mode === 2 ? S[1 - s.p] : null, rdy = G.ready[s.p];
+  s.chs.forEach(b => {
+    const id = b.dataset.c, taken = other && other.c.id === id;
+    b.setAttribute('aria-checked', id === s.c.id);
+    b.disabled = !!taken || rdy;
+    const tk = b.querySelector('.tk'); tk.hidden = !taken; tk.textContent = 'P' + (other ? other.p + 1 : '');
+  });
+  s.blurb.innerHTML = `<b>${s.c.name}</b>: ${s.c.line}`;
+  s.readyB.setAttribute('aria-pressed', rdy);
+  s.readyB.innerHTML = G.mode === 1 ? 'Start race' : rdy ? `Ready ✓<small>${G.ready[1 - s.p] ? 'Starting…' : `Waiting for player ${2 - s.p}`}</small>` : 'Ready!';
+}
+function choose(s, id) {
+  if (G.screen !== 'pick' || G.ready[s.p]) return;
+  if (G.mode === 2 && S[1 - s.p].c.id === id) return;
+  s.c = CH(id); G.chars[s.p] = id; store.set('chars', G.chars);
+  s.V.boost = 0.5; sfx('tick');
+  for (const x of active()) showPick(x);
+}
+function ready(s) {
+  if (G.screen !== 'pick') return;
+  if (G.mode === 1) { if (G.sound) ac(); newRace(false); return; }
+  G.ready[s.p] = !G.ready[s.p]; sfx('tick');
+  for (const x of active()) showPick(x);
+  if (G.ready[0] && G.ready[1]) setTimeout(() => { if (G.screen === 'pick' && G.ready[0] && G.ready[1]) newRace(false); }, 450);
+}
+
+/* ---------- race ---------- */
+function newRace(practice) {
+  const n = G.mode, old = G.race && G.race.pl;
+  let qs, kinds = [];
+  if (practice && old) {
+    qs = old.slice(0, n).map((pl, p) => { const a = pl.log.some(e => !e.ok) ? E.practice(pl.log) : null; kinds[p] = a ? 'practice' : 'challenge'; return a || E.race().slice(5); });
+    const L = Math.min.apply(null, qs.map(a => a.length)); qs = qs.map(a => a.slice(0, L));
+  } else {
+    const a = E.race(); qs = [a];
+    if (n === 2) qs.push(a.map(q => { let b = q; for (let k = 0; k < 30 && b.text === q.text; k++) b = E.build(q.kind); return b; }));
+  }
+  const free = CHARS.filter(c => active().every(s => s.c.id !== c.id)), others = shuffle(free.slice()).slice(0, 5);
+  const cpuC = free.filter(c => c.id === 'zip')[0] || free[0];
+  G.race = {
+    n: qs[0].length, qs, i: 0, phase: 'count', pt: 0, ck: -1, QT0: 1, gapT: 0.8, practice: !!(practice && old),
+    cpu: n === 2 && G.cpu ? { c: cpuC, pd: 0.6, dpd: 0.6 } : null,
+    pl: active().map((s, p) => ({ log: [], score: 0, streak: 0, best: 0, pd: 0, dpd: 0, sub: '', st: 0, qt: 0, QT: 1, z0: ZSPAWN, go: false, turbo: 0, fixes: 0, fixed: false, crossed: false, kind: kinds[p] || 'race' })),
+    ai: n === 1 ? { rd: START_D.slice(), drd: START_D.slice(), ch: others } : null,
+  };
+  G.screen = 'race'; G.paused = false; G.ready = [false, false]; frameInView();
+  game.classList.remove('menu'); panel(null);
+  for (const s of S) { s.pick.hidden = true; s.fb.hidden = true; s.wait.hidden = true; s.coach.hidden = true; s.lvlc.hidden = true; }
+  for (const s of active()) {
+    Object.assign(s.V, { gates: null, finish: null, lane: 1, px: 1, ol: s.p ? 0 : 2, boost: 0, shake: 0 });
+    s.P.length = 0; who(s); mood(s, 'happy', 0.01);
+    idle(s, 'Get ready…', G.race.practice ? (G.race.pl[s.p].kind === 'challenge' ? 'Challenge round' : 'Practise my mistakes') : `Level 1: ${E.LEVELS[0]}`);
+    s.go.setAttribute('aria-pressed', false); s.go.disabled = true;
+    lanes(s); stats(s);
+  }
+  tokens(); layout(); wake(true);
+  $('count').hidden = false; $('cnum').textContent = ''; $('lights').className = 'lights';
+  levelCard(0);
+}
+// Before each new level: its rule, with a worked example. Condition first, then the questions.
+const LEVEL_CARD = [
+  { rule: 'Further right is greater. Magnitude is the distance from 0. 0 is neither positive nor negative.', line: { dots: [{ v: -5, c: 'plain' }, { v: -2, c: 'plain' }, { v: 3, c: 'ok' }] }, ex: '−5 &lt; −2 &lt; 3' },
+  { rule: 'Kart rule: <b>+</b> means face right. <b>−</b> means face left. Then drive.', line: { dots: [{ v: 2, c: 'start' }, { v: -4, c: 'ok' }], jump: { from: 2, to: -4, label: '−6' }, car: { from: 2, to: -4, face: -1 } }, ex: '2 − 6 = −4' },
+  { rule: 'A negative number means drive <b>backwards</b>. So subtracting a negative is the same as adding.', line: { dots: [{ v: -3, c: 'start' }, { v: 2, c: 'ok' }], jump: { from: -3, to: 2, label: '+5' }, car: { from: -3, to: 2, face: -1 } }, ex: '−3 − (−5) = −3 + 5 = 2' },
+  { rule: 'Same signs give <b>+</b>. Different signs give <b>−</b>.', ex: '(−4) × (−3) = 12<br>(−4) × 3 = −12' },
+  { rule: 'Do × and ÷ before + and −. Watch the brackets: (−3)<sup>2</sup> = 9, but −3<sup>2</sup> = −9.', ex: '5 + (−2) × 3 = 5 + (−6) = −1' },
+];
+function levelCard(i) {
+  const R = G.race;
+  for (const s of S) s.lvlc.hidden = true;
+  if (!R || R.practice) return 0;
+  const q = R.qs[0][i];
+  if (!q || (i > 0 && R.qs[0][i - 1].lvl === q.lvl)) return 0;
+  const c = (E.CARDS || LEVEL_CARD)[q.lvl - 1];
+  for (const s of active()) {
+    s.lvlc.innerHTML = `<p class="lvt">Level ${q.lvl} of 5</p><h3>${E.LEVELS[q.lvl - 1]}</h3><p class="lvr">${c.rule}</p>${c.pic || (c.line ? E.numberLine(c.line) : '')}<p class="lvx">${c.ex}</p>`;
+    s.lvlc.hidden = false;
+    const sv = s.lvlc.querySelector('svg');
+    try { if (sv) { if (RM.matches) { sv.pauseAnimations(); sv.setCurrentTime(30); } else sv.setCurrentTime(0); } } catch (er) {}
+  }
+  if (i > 0) sfx('go');
+  return c.t || (c.line && c.line.car ? 4.6 : 3.6);
+}
+function countStep(k) {
+  const L = $('lights'), N = $('cnum');
+  L.className = 'lights ' + (k < 3 ? 's' + (k + 1) : 'go');
+  N.textContent = k < 3 ? 3 - k : 'GO!';
+  N.classList.remove('on'); void N.offsetWidth; N.classList.add('on');
+  sfx(k < 3 ? 'count' : 'go');
+  if (k === 3) for (const s of active()) s.V.boost = 0.7;
+}
+function ask() {
+  const R = G.race;
+  R.phase = 'q'; R.pt = 0;
+  // Long word problems get extra reading time: up to 6 s for the longest texts.
+  const words = Math.max.apply(null, active().map(s => R.qs[s.p][R.i].text.replace(/<svg[\s\S]*<\/svg>|<[^>]+>/g, '').split(/\s+/).length));
+  const T = SPEEDS[G.speed][active().some(s => R.qs[s.p][R.i].long) ? 1 : 0] + Math.min(6, Math.max(0, (words - 16) * 0.25));
+  R.QT0 = T;
+  for (const s of active()) {
+    const q = R.qs[s.p][R.i], pl = R.pl[s.p];
+    Object.assign(pl, { sub: 'ask', st: 0, qt: 0, QT: T, T0: T, z0: ZSPAWN, go: false, fixed: false });
+    s.lvlc.hidden = true;
+    if (q.retry) toast(s, 'Try one like it!', 'gold');
+    s.tip.hidden = true; s.helpB.setAttribute('aria-pressed', false);
+    s.V.gates = { q, z: ZSPAWN, res: null };
+    s.lvl.textContent = !R.practice ? (q.retry ? `Level ${q.lvl}: try one like it` : `Level ${q.lvl}: ${E.LEVELS[q.lvl - 1]}`) : q.focus ? `Practise: ${E.TAGS[q.focus].name}` : pl.kind === 'challenge' ? `Challenge: Level ${q.lvl}` : `Practise: ${E.SKILLS[q.skill]}`;
+    s.qEl.innerHTML = q.text;
+    s.opts.forEach((b, l) => { b.className = 'opt'; b.querySelector('span').textContent = q.opts[l].t; b.setAttribute('aria-label', `${LETTER[l]}: ${q.opts[l].t}`); });
+    s.bar.classList.toggle('long', q.opts.some(o => o.t.length > 6));
+    s.card.classList.remove('idle'); s.bar.classList.remove('idle');
+    s.go.setAttribute('aria-pressed', false); s.go.disabled = false;
+    lanes(s); stats(s); coach(s);
+  }
+}
+// Short tips for the first three questions of the session.
+function coach(s) {
+  const n = G.coachN[s.p]++, p = s.p, HELP = 'Stuck? Tap <b>💡 Help</b> at the top for a tip.';
+  let m = '';
+  if (n === 0) m = 'Tap a gate (or A, B, C) to steer.<br>Sure? Press <b>Go!</b> to zoom there now.';
+  else if (n === 1) m = G.usedGo[p] ? (G.usedHelp[p] ? '' : HELP) : 'Right answer + <b>Go!</b> = <b>Turbo</b> boost!';
+  else if (n === 2 && !G.usedHelp[p]) m = HELP;
+  s.coach.hidden = !m;
+  if (m) { s.coach.innerHTML = m; s.coach.classList.toggle('noarrow', m === HELP); }
+}
+function help(p) {
+  const R = G.race, s = S[p];
+  if (!R || G.paused || R.phase !== 'q' || R.pl[p].sub !== 'ask' || s.helpB.getAttribute('aria-pressed') === 'true') return;
+  const pl = R.pl[p], more = !pl.go;
+  if (more) { const r = Math.max(0, pl.QT - pl.qt); pl.z0 = s.V.gates.z; pl.qt = 0; pl.QT = r + 5; pl.T0 = Math.max(pl.T0, pl.QT); }
+  s.tip.innerHTML = E.hint(R.qs[p][R.i]) + (more ? '<small>+5 seconds to think</small>' : ''); s.tip.hidden = false;
+  s.helpB.setAttribute('aria-pressed', true); G.usedHelp[p] = true; sfx('tick');
+  if (s.coach.classList.contains('noarrow')) s.coach.hidden = true;
+}
+function resolve(s) {
+  const R = G.race, pl = R.pl[s.p], before = leader(), g = s.V.gates, q = g.q, ci = s.V.lane, ok = ci === q.ans;
+  const pd0 = pl.pd, place0 = R.ai ? placeOf(pl) : 0;
+  g.res = { ci, ok }; pl.st = 0;
+  pl.log.push({ kind: q.kind, skill: q.skill, tag: q.opts[ci].tag, ok, chose: ci });
+  s.opts.forEach((b, l) => { if (l === q.ans) b.classList.add('right'); else if (l === ci) b.classList.add('wrong'); });
+  clock(s, 0, 1); s.go.disabled = true; s.coach.hidden = true; s.tip.hidden = true;
+  // Speed comes only from right answers: Go adds a turbo, and a player who is behind gets a slipstream.
+  const turbo = ok && pl.go, slip = ok && G.mode === 2 && R.pl[1 - s.p].pd - pl.pd >= 1.5;
+  pl.pd += (ok ? 1.75 : 1) + (turbo ? 0.35 : 0) + (slip ? 0.35 : 0);
+  if (turbo) pl.turbo++;
+  if (R.ai) R.ai.rd = R.ai.rd.map((d, j) => d + 1 + (Math.random() < ACC[j] ? 0.55 : 0));
+  if (ok) {
+    pl.score++; pl.streak++; pl.best = Math.max(pl.best, pl.streak); pl.sub = 'after';
+    s.V.boost = turbo || slip ? 1.6 : 1.1; mood(s, pl.streak >= 3 ? 'cool' : 'yay', pl.streak >= 3 ? 99 : 1.6);
+    use(s); stars(LX(ZCAR, V.px), yCar - KS(ZCAR) * 70);
+    const lead = G.mode === 2 && leader() === s.p && before !== s.p;
+    const passed = R.cpu && pd0 <= R.cpu.pd + 1e-6 && pl.pd > R.cpu.pd + 1e-6 ? `You passed ${R.cpu.c.name}!` : '';
+    const up = R.ai && placeOf(pl) < place0 ? `Up to ${ord(placeOf(pl))}!` : '';
+    toast(s, lead ? 'You take the lead!' : passed || (pl.streak >= 3 ? `${pl.streak} in a row!` : 'Correct!'), turbo ? 'gold' : '', [turbo && '⚡ Turbo', slip && 'Slipstream: catch up!', up].filter(Boolean).join(' + '));
+    sfx('ok'); if (turbo) setTimeout(() => sfx('go'), 140);
+  } else { pl.streak = 0; pl.sub = 'crash'; s.V.shake = 0.45; mood(s, 'oops', 2.5); sfx('bad'); }
+  for (const x of active()) stats(x);
+}
+function openCard(s) {
+  const R = G.race, pl = R.pl[s.p], q = R.qs[s.p][R.i], e = pl.log[pl.log.length - 1], ex = E.explain(q, e.chose);
+  pl.sub = 'card'; pl.fixed = false; pl.miss = 0;
+  const st = (name, html, cls) => (html ? `<div class="stage${cls ? ' ' + cls : ''}"><b>${name}</b><div>${html}</div></div>` : '');
+  const long = q.opts.some(o => o.t.length > 9);
+  s.fbc.innerHTML = `<h2>Not quite!</h2><p class="you">You chose <s>${q.opts[e.chose].t}</s>.</p><p class="why">${ex.why}</p>`
+    + st('Concrete', ex.concrete && `<p>${ex.concrete}</p>`) + st('Pictorial', ex.pictorial)
+    + `<div class="fix"><p class="fixq">${ex.fix}</p><div class="chips${long ? ' long' : ''}">${q.opts.map((o, l) => `<button class="chip" data-l="${l}"${l === e.chose ? ' disabled' : ''}><i>${LETTER[l]}</i><span>${o.t}</span></button>`).join('')}</div><p class="fixhint" hidden></p></div>`
+    + st('Abstract', `<p class="abs">${ex.abstract}</p>`, 'absS')
+    + `<button class="btn primary gotit">Got it<kbd>${G.mode === 1 ? 'Enter' : s.p ? 'I' : 'W'}</kbd></button>`;
+  s.fbc.querySelector('.absS').hidden = true; s.fbc.querySelector('.gotit').hidden = true;
+  s.fb.hidden = false; s.fb.scrollTop = 0;
+  s.fbc.querySelectorAll('.chip').forEach(b => tap(b, () => fixTry(s, +b.dataset.l)));
+  tap(s.fbc.querySelector('.gotit'), () => gotIt(s));
+  const sv = s.fbc.querySelector('svg.nl');
+  if (sv && s.fbc.querySelector('.car')) {
+    const rb = document.createElement('button');
+    rb.className = 'replay'; rb.textContent = '↻ Watch the kart again';
+    sv.after(rb); press(rb, () => { try { sv.setCurrentTime(0); sv.unpauseAnimations(); } catch (er) {} });
+    try { if (RM.matches) { sv.pauseAnimations(); sv.setCurrentTime(30); } else sv.setCurrentTime(0); } catch (er) {}
+  }
+  if (G.mode === 1) { const f = s.fbc.querySelector('.chip:not(:disabled)'); if (f) f.focus({ preventScroll: true }); }
+  if (G.mode === 2 && !S[1 - s.p].wait.hidden) waitText(S[1 - s.p]);
+}
+function fixTry(s, l) {
+  const R = G.race;
+  if (!R || G.paused || R.phase !== 'q') return;
+  const pl = R.pl[s.p], q = R.qs[s.p][R.i], b = s.fbc.querySelector(`.chip[data-l="${l}"]`);
+  if (pl.sub !== 'card' || pl.fixed || !b || b.disabled) return;
+  if (l === q.ans) {
+    pl.fixed = true; pl.fixes++; b.classList.add('yes'); sfx('ok');
+    s.fbc.querySelectorAll('.chip').forEach(c => { c.disabled = true; c.hidden = c !== b; });
+    s.fbc.querySelector('.chips').style.gridTemplateColumns = 'minmax(0,1fr)';
+    s.fbc.querySelector('.fixhint').hidden = true;
+    const a = s.fbc.querySelector('.absS'), g = s.fbc.querySelector('.gotit');
+    a.hidden = false; g.hidden = false;
+    s.fbc.querySelector('.fixq').textContent = 'Fixed! Here it is in numbers:';
+    a.scrollIntoView({ block: 'nearest' }); g.scrollIntoView({ block: 'nearest' });
+    if (G.mode === 1) g.focus({ preventScroll: true });
+  } else {
+    pl.miss = (pl.miss || 0) + 1; sfx('bad');
+    b.disabled = true; b.classList.remove('no'); void b.offsetWidth; b.classList.add('no');
+    const h = s.fbc.querySelector('.fixhint');
+    h.textContent = 'Not that one. Look at the picture again.'; h.hidden = false;
+  }
+}
+function gotIt(s) {
+  const R = G.race;
+  if (!R || G.paused || R.phase !== 'q' || R.pl[s.p].sub !== 'card' || !R.pl[s.p].fixed) return;
+  s.fb.hidden = true; setWait(s);
+}
+function waitText(s) {
+  const o = S[1 - s.p];
+  s.wait.innerHTML = G.race.pl[o.p].sub === 'card' ? `${faceSpan(o.c)}<span>${o.c.name} is fixing a mistake.<small>Help them think it through!</small></span>` : `${faceSpan(o.c)}<span>Waiting for ${o.c.name}…</span>`;
+}
+function setWait(s) {
+  const R = G.race, pl = R.pl[s.p];
+  pl.sub = 'wait'; pl.st = 0;
+  if (G.mode === 2 && R.pl[1 - s.p].sub !== 'wait') { waitText(s); s.wait.hidden = false; }
+}
+function next() {
+  const R = G.race;
+  R.i++; R.pt = 0;
+  for (const s of active()) { s.wait.hidden = true; R.pl[s.p].sub = ''; s.bar.classList.add('idle'); s.go.disabled = true; s.coach.hidden = true; }
+  if (R.cpu) {
+    // The computer car answers about 7 in 10 right. It eases off when far ahead and pushes when far behind.
+    const gap = R.cpu.pd - Math.max.apply(null, R.pl.map(p => p.pd)), acc = gap > 2.5 ? 0.4 : gap < -2.5 ? 0.92 : 0.72;
+    R.cpu.pd += Math.random() < acc ? 1.75 + (Math.random() < 0.5 ? 0.35 : 0) : 1;
+  }
+  if (R.i >= R.n) {
+    R.phase = 'finish';
+    const top = Math.max.apply(null, R.pl.map(p => p.pd).concat(R.cpu ? [R.cpu.pd] : []));
+    for (const s of active()) { s.V.finish = { z: 34 + Math.min(28, (top - R.pl[s.p].pd) * 7) }; idle(s, 'Race to the finish!', 'Final straight'); }
+  } else {
+    R.phase = 'gap';
+    if (!R.practice) for (const s of active()) {
+      // After a mistake: one more question of the same kind, new numbers, same level.
+      const e = R.pl[s.p].log[R.i - 1], cur = R.qs[s.p][R.i - 1], nx = R.qs[s.p][R.i];
+      if (e && !e.ok && !cur.retry && nx.lvl === cur.lvl) { let r = E.build(cur.kind); for (let k = 0; k < 20 && r.text === cur.text; k++) r = E.build(cur.kind); r.retry = true; R.qs[s.p][R.i] = r; }
+    }
+    R.gapT = levelCard(R.i) || 0.8;
+    const banner = R.practice ? '' : R.i === 5 ? 'Lap 2!' : R.i === 10 ? 'Final lap!' : '';
+    if (banner) for (const s of active()) toast(s, banner, 'gold');
+  }
+  for (const s of active()) stats(s);
+}
+function cross(s) {
+  const R = G.race, pl = R.pl[s.p];
+  pl.crossed = true;
+  let msg = 'Finish!', party = false;
+  if (G.mode === 2) { const rk = rankOf(pl.pd); msg = rk === 1 ? (leader() === -1 ? 'Photo finish!' : 'Winner!') : `Finish! ${ord(rk)} place`; party = rk === 1; }
+  else party = placeOf(pl) <= 3;
+  toast(s, msg, party ? 'gold' : ''); sfx('win');
+  if (party) { use(s); confetti(); mood(s, 'yay', 99); }
+  if (R.pl.every(p => p.crossed)) { R.phase = 'done'; R.pt = 0; }
+}
+function goNow(p) {
+  const R = G.race;
+  if (!R || G.paused || G.screen !== 'race') return;
+  if (R.phase === 'gap' && G.mode === 1) { if (R.gapT <= 1 || R.pt >= 1.5) R.pt = 99; return; }
+  if (R.phase !== 'q') return;
+  const s = S[p], pl = R.pl[p];
+  if (pl.sub !== 'ask' || pl.go) return;
+  pl.go = true; G.usedGo[p] = true; s.coach.hidden = true;
+  s.go.setAttribute('aria-pressed', true); s.V.boost = 0.9; sfx('go');
+  if (pl.QT - pl.qt > 0.9) { pl.z0 = s.V.gates.z; pl.qt = 0; pl.QT = 0.9; }
+}
+function setLane(p, l) {
+  const s = S[p];
+  if (G.screen !== 'race' || G.paused || p >= G.mode) return;
+  l = clamp(l, 0, 2);
+  if (l !== s.V.lane) { s.V.lane = l; lanes(s); sfx('tick'); }
+}
+function action(p) { const R = G.race; if (R && R.phase === 'q' && R.pl[p].sub === 'card') gotIt(S[p]); else goNow(p); }
+// Letter keys steer while you answer, and pick an answer on the feedback card.
+function letter(p, l) { const R = G.race; if (R && R.phase === 'q' && R.pl[p].sub === 'card') fixTry(S[p], l); else setLane(p, l); }
+
+/* ---------- results ---------- */
+const SKILL_BADGE = { 'Compare': 'Number line ninja', 'Add and subtract': 'Adding ace', 'Subtract a negative': 'Double-negative boss', 'Multiply and divide': 'Sign rule star', 'Mixed': 'Order of operations pro', 'Powers and primes': 'Prime spotter', 'Prime factors': 'Factor finder', 'H.C.F.': 'H.C.F. hunter', 'L.C.M.': 'L.C.M. legend', 'Word problems': 'Problem solver' };
+function badges(pl, practice) {
+  const L = pl.log, out = [], Sm = E.summary(L);
+  if (!practice) for (let l = 0; l < 3; l++) { const a = L.slice(l * 5, l * 5 + 5); if (a.length === 5 && a.every(e => e.ok)) { out.push(['star', l === 2 ? 'Perfect final lap' : `Perfect lap ${l + 1}`]); break; } }
+  const R = G.race;
+  if (R && R.cpu && pl.pd > R.cpu.pd + 1e-6) out.push(['medal', `Beat ${R.cpu.c.name}`]);
+  if (pl.best >= 4) out.push(['flame', `${pl.best} in a row`]);
+  if (pl.turbo >= 8) out.push(['star', 'Turbo driver']);
+  if (pl.fixes >= 3) out.push(['up', `Mistake fixer (${pl.fixes})`]);
+  for (const k of Sm.skills) if (k.total >= 2 && k.right === k.total && SKILL_BADGE[k.name]) out.push(['medal', SKILL_BADGE[k.name]]);
+  if (!practice && L.length >= 15) { const a = L.slice(0, 5).filter(e => e.ok).length, c = L.slice(10, 15).filter(e => e.ok).length; if (c > a) out.push(['up', 'Getting stronger']); }
+  if (!out.length) out.push(['flag', 'Race finisher']);
+  return out.slice(0, 3);
+}
+function report(p, placeText, faceMood) {
+  const R = G.race, pl = R.pl[p], c = S[p].c, Sm = E.summary(pl.log), qs = R.qs[p];
+  const times = n => (n === 1 ? 'once' : `${n} times`);
+  return `<section class="panel"><div class="pch">${faceSpan(c, faceMood)}<div><p class="pn">${G.mode === 2 ? `Player ${p + 1}: ` : ''}${c.name}</p><p class="pl">${placeText}</p><p class="score"><b>${Sm.right}</b> / ${Sm.total} correct</p></div></div>
+    <div class="badges">${badges(pl, R.practice).map(b => `<span class="badge">${ICON[b[0]]}${b[1]}</span>`).join('')}</div>
+    <h3>Skills</h3><div class="skills">${Sm.skills.map(k => `<div class="skill"><span>${k.name}</span><span class="sbar"><i style="width:${(k.right / k.total) * 100}%"></i></span><b>${k.right}/${k.total}</b></div>`).join('')}</div>
+    ${Sm.top.length ? `<h3>Top mistakes</h3>${Sm.top.slice(0, G.mode === 2 ? 2 : 3).map(m => `<div class="mist"><b>${m.name} (${times(m.n)}).</b> ${m.tip}</div>`).join('')}` : '<p class="mut">No mistakes. Brilliant driving!</p>'}
+    <details><summary>See every question</summary><ol class="review">${qs.map((q, i) => { const e = pl.log[i]; return e ? `<li class="${e.ok ? 'ok' : 'no'}">${q.text.replace(' = ?', '')}: <b>${q.opts[q.ans].t}</b>${e.ok ? '' : ` (you chose <s>${q.opts[e.chose].t}</s>)`}</li>` : ''; }).join('')}</ol></details></section>`;
+}
+function step(c, rank, label) { return `<div class="step r${rank}">${faceSpan(c, rank === 1 ? 'yay' : 'happy')}${rank === 1 ? CROWN : ''}<span class="pnm">${label}</span><div class="blk">${rank}</div></div>`; }
+function showResults() {
+  const R = G.race;
+  let head = '', cards = '', anyMistake = R.pl.some(pl => pl.log.some(e => !e.ok));
+  if (G.mode === 1) {
+    const pl = R.pl[0], me = S[0].c, place = placeOf(pl);
+    if (!R.practice) {
+      const right = pl.log.filter(e => e.ok).length, nb = G.best === null || right > G.best;
+      if (nb) { G.best = right; store.set(bestKey(), right); }
+    }
+    const all = [{ c: me, d: pl.pd, me: true }].concat(R.ai.ch.map((c, j) => ({ c, d: R.ai.rd[j] }))).sort((a, b) => b.d - a.d);
+    const top3 = all.slice(0, 3), order = [top3[1], top3[0], top3[2]];
+    let near = '';
+    if (place > 3) { const need = Math.max(1, Math.ceil((all[2].d - pl.pd) / 0.75 + 0.001)); near = `<p class="near"><b>${need} more right answer${need > 1 ? 's' : ''}</b> would put you on the podium.</p>`; }
+    head = `<section class="panel head jump"><h2 class="rt">${R.practice ? 'Practice complete!' : 'Race complete!'}</h2>
+      <div class="podium">${order.map((x, i) => step(x.c, [2, 1, 3][i], x.me ? `${x.c.name} (you)` : x.c.name)).join('')}</div>${near}
+      ${R.practice ? '' : `<p class="mut">${G.best !== null ? `Your best race: ${G.best} out of 15` : ''}</p>`}</section>`;
+    cards = report(0, ord(place) + ' place', place <= 3 ? 'yay' : 'happy');
+  } else {
+    const all = racers().sort((a, b) => b.pd - a.pd), l = leader(), top = all[0];
+    const name = r => (r.p === 'cpu' ? `Computer: ${r.c.name}` : `Player ${r.p + 1}: ${r.c.name}`);
+    const title = l === -1 ? 'Photo finish!' : top.p === 'cpu' ? `${top.c.name} the computer wins!` : `${top.c.name} wins!`;
+    const show = all.length === 3 ? [all[1], all[0], all[2]] : [all[1], all[0]];
+    const beat = R.cpu ? R.pl.filter(pl => pl.pd > R.cpu.pd + 1e-6).length : 0;
+    const note = l === -1 ? 'Neck and neck all the way. What a race!' : R.cpu && top.p === 'cpu' ? `Catch ${top.c.name} next time: every right answer, and every Turbo, makes you faster.` : R.cpu && beat === 2 ? `You both beat ${R.cpu.c.name}. Brilliant driving!` : 'Right answers give speed. Turbo and slipstream add a little more. Well raced!';
+    head = `<section class="panel head jump"><h2 class="rt">${title}</h2><div class="podium">${show.map(r => step(r.c, rankOf(r.pd), name(r))).join('')}</div>
+      <p class="mut">${note}</p></section>`;
+    cards = [0, 1].map(p => { const rk = rankOf(R.pl[p].pd); return report(p, ord(rk), rk === 1 ? 'cool' : 'happy'); }).join('');
+  }
+  const acts = `<section class="panel acts"><button class="btn primary" id="again">${G.mode === 2 ? 'Rematch' : 'Race again'}</button>${anyMistake ? `<button class="btn amber" id="prac">${G.mode === 2 ? 'Practise our mistakes' : 'Practise my mistakes'}</button>` : ''}<button class="toggle" id="racers">Change racers</button><button class="toggle" id="home">Menu</button></section>`;
+  $('resP').innerHTML = head + acts + cards;
+  $('resP').classList.toggle('solo', G.mode === 1);
+  G.screen = 'results'; wake(false); game.classList.add('menu'); panel('resP'); veil.scrollTop = 0; layout();
+  $('again').addEventListener('click', () => { if (G.screen === 'results') newRace(false); });
+  if ($('prac')) $('prac').addEventListener('click', () => { if (G.screen === 'results') newRace(true); });
+  $('racers').addEventListener('click', toPick);
+  $('home').addEventListener('click', toStart);
+  $('again').focus({ preventScroll: true });
+}
+function pause(on) {
+  if (G.screen !== 'race') return;
+  G.paused = on;
+  if (on) { panel('pauseP'); $('resume').focus({ preventScroll: true }); }
+  else { panel(null); last = performance.now(); }
+}
+
+/* ---------- the loop ---------- */
+function update(dt) {
+  const R = G.race;
+  if (R && G.screen === 'race') {
+    R.pt += dt;
+    if (R.phase === 'count') { const k = Math.floor(R.pt / 0.75); if (k !== R.ck && k <= 3) { R.ck = k; countStep(k); } if (R.pt > 3.35) { $('count').hidden = true; R.phase = 'gap'; R.pt = 0.5; } }
+    else if (R.phase === 'gap') { if (R.pt >= (R.gapT || 0.8)) ask(); }
+    else if (R.phase === 'q') {
+      // Each player runs their own clock: pressing Go only speeds up your own kart.
+      for (const s of active()) {
+        const pl = R.pl[s.p];
+        if (pl.sub === 'ask') {
+          pl.qt += dt;
+          const f = Math.min(1, pl.qt / pl.QT);
+          s.V.gates.z = pl.z0 - (pl.z0 - ZCAR) * f; clock(s, pl.QT - pl.qt, pl.T0);
+          if (f >= 1) resolve(s);
+        } else {
+          pl.st += dt;
+          if (pl.sub === 'after' && pl.st > 1) setWait(s); else if (pl.sub === 'crash' && pl.st > 0.55) openCard(s);
+        }
+      }
+      if (active().every(s => R.pl[s.p].sub === 'wait')) next();
+    } else if (R.phase === 'done' && R.pt > 1.4) showResults();
+    for (const pl of R.pl) pl.dpd += (pl.pd - pl.dpd) * Math.min(1, dt * 1.8);
+    if (R.cpu) R.cpu.dpd += (R.cpu.pd - R.cpu.dpd) * Math.min(1, dt * 1.8);
+    if (R.ai) for (let j = 0; j < 5; j++) R.ai.drd[j] += (R.ai.rd[j] - R.ai.drd[j]) * Math.min(1, dt * 1.4);
+  }
+  for (const s of active()) {
+    use(s);
+    V.t += dt;
+    V.px += (V.lane - V.px) * Math.min(1, dt * 9);
+    let vt = G.screen === 'pick' ? 4 : 6;
+    if (R && G.screen === 'race') {
+      const pl = R.pl[s.p], ph = R.phase;
+      if (ph === 'count') vt = 0;
+      else if (ph === 'gap') vt = 11;
+      else if (ph === 'q' && pl.sub === 'ask') vt = (pl.z0 - ZCAR) / pl.QT;
+      else if (ph === 'q') vt = pl.sub === 'after' ? 11 : pl.sub === 'wait' ? (pl.log[pl.log.length - 1].ok ? 9 : 5) : 3;
+      else if (ph === 'finish' || ph === 'done') vt = pl.crossed ? 4 : 13;
+      if (V.gates && !(ph === 'q' && pl.sub === 'ask')) { V.gates.z -= V.v * dt; if (V.gates.z < -0.6) V.gates = null; }
+      if (V.finish) { V.finish.z -= V.v * dt; if (!pl.crossed && V.finish.z <= ZCAR) cross(s); if (V.finish.z < -1) V.finish = null; }
+    }
+    if (V.moodT > 0) { V.moodT -= dt; if (V.moodT <= 0 && V.mood !== 'happy') mood(s, 'happy', 0.01); }
+    V.boost = Math.max(0, V.boost - dt); V.shake = Math.max(0, V.shake - dt);
+    const target = vt * (V.boost > 0 ? 1.7 : 1);
+    V.v += (target - V.v) * Math.min(1, dt * (R && R.phase === 'q' ? 6 : 2.5));
+    V.off += V.v * dt;
+    stepParts(dt);
+  }
+  strip();
+}
+let last = performance.now(), slowT = 0;
+function frame(now) {
+  const dt = Math.min(0.05, Math.max(0, (now - last) / 1000));
+  last = now;
+  // Automatic quality: drop the drawing resolution if frames keep running slow (big boards, old tablets).
+  if (dt > 1 / 36) slowT += dt; else slowT = Math.max(0, slowT - dt * 0.5);
+  if (slowT > 2.5 && G.q > 0.4) { G.q *= 0.75; slowT = 0; layout(); }
+  if (!G.paused) update(dt);
+  draw();
+  requestAnimationFrame(frame);
+}
+
+/* ---------- sound (off until switched on) and screen ---------- */
+let AC = null;
+function ac() {
+  try { if (!AC) { const C = window.AudioContext || window.webkitAudioContext; if (C) AC = new C(); } if (AC && AC.state === 'suspended') AC.resume(); } catch (e) {}
+  return AC;
+}
+function tone(f, at, len, type, vol) {
+  const a = ac();
+  if (!a) return;
+  const t0 = a.currentTime + at, o = a.createOscillator(), g = a.createGain();
+  o.type = type; o.frequency.setValueAtTime(f, t0);
+  g.gain.setValueAtTime(vol, t0); g.gain.exponentialRampToValueAtTime(0.0008, t0 + len);
+  o.connect(g); g.connect(a.destination); o.start(t0); o.stop(t0 + len + 0.05);
+}
+function sfx(k) {
+  if (!G.sound) return;
+  try {
+    if (k === 'ok') { tone(660, 0, 0.12, 'triangle', 0.18); tone(990, 0.09, 0.22, 'triangle', 0.16); }
+    else if (k === 'bad') { tone(240, 0, 0.22, 'sawtooth', 0.07); tone(170, 0.11, 0.3, 'sawtooth', 0.07); }
+    else if (k === 'go') { tone(523, 0, 0.1, 'square', 0.05); tone(784, 0.1, 0.22, 'square', 0.06); }
+    else if (k === 'count') tone(440, 0, 0.16, 'square', 0.05);
+    else if (k === 'win') [523, 659, 784, 1047].forEach((f, i) => tone(f, i * 0.13, 0.32, 'triangle', 0.16));
+    else if (k === 'tick') tone(900, 0, 0.04, 'square', 0.025);
+  } catch (e) {}
+}
+function showSound() {
+  document.querySelectorAll('.snd').forEach(b => { b.setAttribute('aria-pressed', G.sound); if (b.classList.contains('toggle')) b.textContent = G.sound ? 'Sound on' : 'Sound off'; });
+}
+function setSound(on) { G.sound = on; store.set('sound', on); showSound(); if (on) { ac(); sfx('tick'); } }
+function setSpeed(s) { G.speed = s; store.set('speed', s); document.querySelectorAll('.seg button').forEach(b => b.setAttribute('aria-checked', b.dataset.s === s)); }
+function fullscreen() {
+  const d = document, el = d.documentElement;
+  try {
+    if (d.fullscreenElement || d.webkitFullscreenElement) (d.exitFullscreen || d.webkitExitFullscreen).call(d);
+    else { const p = (el.requestFullscreen || el.webkitRequestFullscreen).call(el); if (p && p.catch) p.catch(() => {}); }
+  } catch (e) {}
+}
+// Keep the screen awake during a race, where the browser allows it.
+let lock = null;
+function wake(on) {
+  try {
+    if (on && !lock && navigator.wakeLock) navigator.wakeLock.request('screen').then(l => { lock = l; l.addEventListener('release', () => { lock = null; }); }).catch(() => {});
+    else if (!on && lock) { lock.release(); lock = null; }
+  } catch (e) {}
+}
+
+/* ---------- input ---------- */
+// Race buttons act on touch-down, so two players can tap at the same moment on one screen.
+function press(el, fn) {
+  el.addEventListener('pointerdown', e => { if (e.button > 0) return; e.preventDefault(); fn(e); });
+  el.addEventListener('click', e => { if (e.detail === 0) fn(e); });
+}
+// Inside scrollable cards and the racer picker: act on a real tap, never on the start of a scroll.
+function tap(el, fn) {
+  let id = null, x0 = 0, y0 = 0;
+  el.addEventListener('pointerdown', e => { if (e.button > 0) return; id = e.pointerId; x0 = e.clientX; y0 = e.clientY; });
+  el.addEventListener('pointerup', e => { if (e.pointerId !== id) return; id = null; if (Math.abs(e.clientX - x0) + Math.abs(e.clientY - y0) < 14) { e.preventDefault(); fn(e); } });
+  el.addEventListener('pointercancel', () => { id = null; });
+  el.addEventListener('click', e => { if (e.detail === 0) fn(e); });
+}
+for (const s of S) {
+  s.opts.forEach((b, l) => press(b, () => setLane(s.p, l)));
+  // Tap your road: a gate sign or a lane steers you there.
+  s.cv.addEventListener('pointerdown', e => {
+    const R = G.race;
+    if (!R || G.screen !== 'race' || G.paused || R.phase !== 'q' || R.pl[s.p].sub !== 'ask' || e.button > 0) return;
+    const r = s.cv.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
+    use(s);
+    const g = V.gates, z = g && y < Y(g.z) + 12 ? g.z : ZCAR;
+    e.preventDefault(); setLane(s.p, Math.round((x - W / 2) / ((2 * hw(z)) / 3)) + 1);
+  });
+  press(s.go, () => goNow(s.p));
+  press(s.helpB, () => help(s.p));
+  s.chs.forEach(b => tap(b, () => choose(s, b.dataset.c)));
+  tap(s.readyB, () => ready(s));
+  s.backB.addEventListener('click', toStart);
+}
+press($('pz'), () => pause(true));
+$('resume').addEventListener('click', () => pause(false));
+$('quit').addEventListener('click', toStart);
+$('startBtn').addEventListener('click', () => { if (G.sound) ac(); toPick(); });
+document.querySelectorAll('.mode').forEach(b => b.addEventListener('click', () => { setMode(+b.dataset.m); toStart(); }));
+document.querySelectorAll('.tp').forEach(b => b.addEventListener('click', () => { setTopic(b.dataset.t); toStart(); }));
+document.querySelectorAll('.seg button').forEach(b => b.addEventListener('click', () => setSpeed(b.dataset.s)));
+document.querySelectorAll('.snd').forEach(b => b.addEventListener('click', () => setSound(!G.sound)));
+$('cpuT').addEventListener('click', () => setCpu(!G.cpu));
+const canFull = !!((document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen) && (document.fullscreenEnabled || document.webkitFullscreenEnabled));
+document.querySelectorAll('.fs').forEach(b => { if (!canFull) b.hidden = true; b.addEventListener('click', fullscreen); });
+document.addEventListener('gesturestart', e => e.preventDefault());
+addEventListener('keydown', e => {
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  const k = e.key.length === 1 ? e.key.toLowerCase() : e.key, onBtn = document.activeElement && document.activeElement.tagName === 'BUTTON';
+  if (k === 'p' || k === 'Escape') { if (G.screen === 'race') { pause(!G.paused); e.preventDefault(); } return; }
+  if (G.screen !== 'race' || G.paused) return;
+  if (G.mode === 1) {
+    if (k === 'ArrowLeft') { setLane(0, S[0].V.lane - 1); e.preventDefault(); }
+    else if (k === 'ArrowRight') { setLane(0, S[0].V.lane + 1); e.preventDefault(); }
+    else if ('abc123'.indexOf(k) >= 0 && k.length === 1) letter(0, 'abc123'.indexOf(k) % 3);
+    else if ((k === ' ' || k === 'ArrowUp') && !onBtn) { goNow(0); e.preventDefault(); }
+    else if (k === 'Enter' && !onBtn) gotIt(S[0]);
+    else if (k === 'h') help(0);
+  } else {
+    const m = { a: [0, 0], s: [0, 1], d: [0, 2], j: [1, 0], k: [1, 1], l: [1, 2] }[k];
+    if (m) letter(m[0], m[1]);
+    else if (k === 'w' || k === 'i') action(k === 'w' ? 0 : 1);
+  }
+});
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden && G.screen === 'race' && !G.paused) pause(true);
+  if (!document.hidden && G.screen === 'race') wake(true);
+});
+const ro = new ResizeObserver(() => layout());
+ro.observe(game); S.forEach(s => ro.observe(s.top));
+
+/* ---------- start ---------- */
+if (window.claude && window.claude.hot && window.claude.hot.snapshot) window.claude.hot.snapshot(() => ({ mode: G.mode, speed: G.speed, chars: G.chars, topic: G.topic }));
+function boot(data) {
+  data = data || {};
+  const sp = data.speed || store.get('speed', 'slow');
+  setSpeed(SPEEDS[sp] ? sp : 'slow'); showSound(); setCpu(G.cpu);
+  if (data.mode) G.mode = data.mode === 2 ? 2 : 1;
+  if (Array.isArray(data.chars) && data.chars.length === 2 && data.chars[0] !== data.chars[1]) G.chars = data.chars.slice();
+  S.forEach((s, p) => { s.c = CH(G.chars[p]); who(s); });
+  setTopic(data.topic || store.get('topic', 'dn')); setMode(G.mode); toStart();
+  requestAnimationFrame(frame);
+}
+if (location.hash === '#test') window.rally = {
+  G, S, get E() { return E; }, setTopic,
+  answer(p, ok) { const R = G.race; if (!R || R.phase !== 'q' || R.pl[p].sub !== 'ask') return false; const s = S[p], q = s.V.gates.q; s.V.lane = ok ? q.ans : (q.ans + 1) % 3; s.V.px = s.V.lane; lanes(s); return true; },
+  arrive() { const R = G.race; if (R && R.phase === 'q') R.pl.forEach(pl => { if (pl.sub === 'ask') pl.qt = pl.QT; }); },
+  fix(p) { const R = G.race; fixTry(S[p], R.qs[p][R.i].ans); },
+  geo(p) { const s = S[p]; use(s); const g = V.gates, r = s.cv.getBoundingClientRect(); return { left: r.left, top: r.top, car: [0, 1, 2].map(l => LX(ZCAR, l)), yCar, gate: g ? [0, 1, 2].map(l => LX(g.z, l)) : null, gy: g ? Y(g.z) : null }; },
+  skipCount() { const R = G.race; if (R && R.phase === 'count') { R.pt = 99; R.ck = 3; } },
+  jump(i) { const R = G.race; R.i = i; R.phase = 'gap'; R.pt = 99; },
+  fake(patterns) {
+    const R = G.race;
+    R.pl.forEach((pl, p) => { R.qs[p].forEach((q, i) => { if (pl.log[i]) return; const ok = patterns[p][i] === '1', ci = ok ? q.ans : (q.ans + 1) % 3; pl.log.push({ kind: q.kind, skill: q.skill, tag: q.opts[ci].tag, ok, chose: ci }); if (ok) { pl.score++; pl.streak++; pl.best = Math.max(pl.best, pl.streak); } else pl.streak = 0; pl.pd += ok ? 1.75 : 1; }); pl.crossed = true; pl.dpd = pl.pd; });
+    if (R.ai) R.ai.rd = R.ai.rd.map(d => d + R.n * 1.4);
+    if (R.cpu) R.cpu.pd += (R.n - R.i) * 1.6;
+    R.i = R.n; R.phase = 'done'; R.pt = 99;
+  },
+};
+const hot = window.claude && window.claude.hot;
+if (hot && hot.ready) hot.ready(boot); else boot(hot && hot.data ? hot.data : {});
+}
+</script>
+</body>
+</html>

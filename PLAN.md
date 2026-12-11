@@ -1,5 +1,16 @@
 # PLAN.md — LSKC Mathematics Department Website
 
+## Maths Rally (11/12/2026)
+
+Added **Maths Rally** to Web Apps (F1, chapters 1A01 and 1A02), on the owner's request. It is a kart race for one or two players on one screen. Students steer into the gate with the right answer, and every mistake opens a Concrete, Pictorial and Abstract fix. The teacher or student chooses the topic: Directed numbers (Book 1A Chapter 2) or H.C.F. and L.C.M. (Book 1A Chapter 1). Questions follow the textbook's sections and question types in new wording; nothing is copied from the textbook.
+
+- Decision: the game stays one self-contained HTML page, first built as a Claude artifact. Its source is in `games/maths-rally/`. `node games/maths-rally/build.cjs` writes `public/games/maths-rally/index.html`, which Vercel serves as a static file. The Web App frames that page. The **Student class link** opens it on its own, which is best on iPads.
+- `games/maths-rally/DESIGN.md` is the handover note: design rules, every question type, the textbook mapping and the bug-hunt list.
+- `tests/unit/maths-rally.test.ts` fails if the served page differs from the source. It also runs both engine checks, which work out every answer again from the text a student sees.
+- The game keeps its own beach colours and the Fredoka and Nunito fonts (loaded from Google Fonts), not the exercise-book palette. Change this only if the owner asks.
+- AppHost now takes stand-alone class pages from one list (`classroomPages`), which holds Circle Lab and Maths Rally.
+- Checked before release: type check, lint, 3,013 unit tests and the production build all pass. The game's own browser checks cover full races for both topics, 1 and 2 players, keyboard play, 24 unusual paths (quitting mid-race, pausing on a card, rotating, practice rounds, scrolling on a card) and five screen sizes. On the built site, the framed game was played at iPad landscape and portrait, phone and 1920 × 1080 sizes. The game scrolls its frame fully on screen when a race starts, and the class link returns the page on its own.
+
 ## Form-first website review (09/11/2026, local)
 
 The homepage starts with F1–F6. Each form has a shareable page with its available lessons and correction notes. The full Web apps and Mistakes Book libraries remain searchable by form and textbook topic. Resource detail links return to the originating form or the filtered library.
