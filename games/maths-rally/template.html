@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Number Line Rally</title>
-<meta name="claude:search" content="A seaside kart racing quiz for practising positive and negative numbers, or H.C.F. and L.C.M., for one player or two players side by side on one iPad or interactive whiteboard. Players pick an animal racer and steer into one of three answer gates; every wrong answer comes from a common mistake and gets number-line feedback in concrete, pictorial and abstract steps. Five levels run from ordering negatives to order of operations and powers, ending with a podium, badges, a skills report and targeted practice.">
+<meta name="claude:search" content="A seaside kart racing quiz for practising positive and negative numbers, H.C.F. and L.C.M., or + − × ÷ with whole numbers, decimals and fractions, for one player or two players side by side on one iPad or interactive whiteboard. Players pick an animal racer and steer into one of three answer gates; every wrong answer comes from a common mistake and gets number-line feedback in concrete, pictorial and abstract steps. Five levels run from ordering negatives to order of operations and powers, ending with a podium, badges, a skills report and targeted practice.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <script>/* Fonts load without holding up the page: on slow school Wi-Fi the game draws at once with backup fonts. */
@@ -233,7 +233,7 @@ table.sd{margin:.2em auto;border-collapse:collapse;font:700 1.15em Fredoka,sans-
 .mode .face{width:2.4em;height:2.4em}
 .mode .face+.face{margin-left:-.7em}
 .mode[aria-checked=true]{border-color:var(--coral);background:#fff1ef;box-shadow:inset 0 -.22em 0 var(--coral)}
-.topics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5em;margin-bottom:.9em}
+.topics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.5em;margin-bottom:.9em}
 .tp{min-height:3.6em;padding:.4em .5em;border:.18em solid var(--line);border-radius:.9em;background:#fff;font:700 1.15em Fredoka,sans-serif;cursor:pointer}
 .tp small{display:block;font:800 .62em Nunito,sans-serif;color:var(--mute)}
 .tp[aria-checked=true]{border-color:var(--coral);background:#fff1ef;box-shadow:inset 0 -.22em 0 var(--coral)}
@@ -347,6 +347,38 @@ summary{display:flex;align-items:center;min-height:2.75em;font-weight:900;cursor
 @media (prefers-reduced-motion:reduce){.coach,.go{animation:none!important}.chip.no,.lvlc{animation:none}}
 @media (prefers-reduced-motion:reduce){.toast.on{animation:fade 1.2s both}.opt,.tok{transition:none}.cnum.on,.jump .r1 .face{animation:none}}
 @keyframes fade{0%,80%{opacity:1}100%{opacity:0}}
+/* Stacked fractions and the + − × ÷ pictures */
+.mx{display:inline-flex;align-items:center;white-space:nowrap;vertical-align:middle}
+.fr{display:inline-flex;flex-direction:column;align-items:stretch;margin:0 .06em;font-size:.78em;line-height:1.08;text-align:center}
+.fr>span{padding:0 .12em}
+.fr>span+span{border-top:.09em solid currentColor}
+.mx>.fr:not(:first-child){margin-left:.14em}
+.steps p{margin:.05em 0;font:600 1.2em/1.4 Fredoka,sans-serif}
+.steps u{text-decoration:none;background:#ffe39a;border-radius:.3em;padding:0 .15em}
+.flags{margin:.5em 0 .1em;font:600 1.45em/1.6 Fredoka,sans-serif;text-align:center}
+.flags .op{position:relative;display:inline-block}
+.flags .op sup{position:absolute;left:50%;top:-1.05em;transform:translateX(-50%);width:1.45em;height:1.45em;border-radius:50%;background:var(--coral);color:#fff;font:700 .55em/1.45em Fredoka,sans-serif;text-align:center}
+table.cols{margin:.2em auto;border-collapse:collapse;font:700 1.25em Fredoka,sans-serif;font-variant-numeric:tabular-nums}
+table.cols td,table.cols th{min-width:1em;padding:0 .08em;text-align:center}
+table.cols .ph th{font:800 .52em Nunito,sans-serif;color:var(--mute)}
+table.cols .cr td{border-top:.12em solid var(--ink);color:var(--ok)}
+table.cols .z{color:#a9b6c3}
+table.vocab{margin:.2em auto;border-collapse:collapse;font:700 1.1em Fredoka,sans-serif}
+table.vocab td{padding:.1em .45em;border:2px solid var(--line)}
+table.vocab td:nth-child(even){color:var(--coral);font-size:1.2em}
+.flow{justify-content:center;align-items:center}
+.flow>span:not(.box){padding-top:0}
+.lvlc table.cols{font-size:1.05em}.lvlc .flags{margin:.6em 0 0}
+.nl .a1{fill:#cdeee9}.nl .a2{fill:#e6f5f2}.nl .a3{fill:#ffe0d6}
+.nl.area rect{stroke:#fff;stroke-width:3}
+.nl .sf{text-anchor:middle;font:700 19px Fredoka,sans-serif;fill:var(--ink)}.nl .sf.sm{font-size:15px}
+.nl .fl{stroke:var(--ink);stroke-width:1.8}
+.nl .gv{text-anchor:middle;font:700 15px Fredoka,sans-serif;fill:var(--ink)}
+.nl .g0{fill:#fff;stroke:#c9d6e2;stroke-width:1}.nl .g1{fill:#cdeee9;stroke:#9fc9c3;stroke-width:1}.nl .g2{fill:#ff9f87;stroke:#e57a62;stroke-width:1}
+.nl .fb{fill:#fff;stroke:#9fb2c4;stroke-width:1}.nl .fb.on{fill:#7fd0c6}.nl .fb.on2{fill:#ffb59f}.nl .fb.tk{fill:#fff;stroke:#e0453c;stroke-dasharray:3 2}
+.nl .fo{fill:none;stroke:var(--ink);stroke-width:2.2}
+.nl .br{fill:none;stroke:var(--ink);stroke-width:2}
+.nl .bc{text-anchor:middle}.nl .bl.sm{font-size:13px}.nl .bl.q{font-size:20px;fill:var(--coral)}
 </style>
 </head>
 <body>
@@ -369,6 +401,7 @@ summary{display:flex;align-items:center;min-height:2.75em;font-weight:900;cursor
     <div class="topics" role="radiogroup" aria-labelledby="tpl">
       <button class="tp" role="radio" data-t="dn" aria-checked="true">Directed numbers<small>Chapter 2: + − × ÷ with negatives</small></button>
       <button class="tp" role="radio" data-t="hcf" aria-checked="false">H.C.F. and L.C.M.<small>Chapter 1: powers, primes, factors</small></button>
+      <button class="tp" role="radio" data-t="pri" aria-checked="false">+ − × ÷<small>Chapter 0: whole numbers, decimals, fractions</small></button>
     </div>
     <p class="lbl" id="mpl">Players</p>
     <div class="modes" role="radiogroup" aria-labelledby="mpl">
@@ -397,12 +430,16 @@ summary{display:flex;align-items:center;min-height:2.75em;font-weight:900;cursor
 <script>/*ENGINE*/</script>
 <script>
 {
-// Two topics share one game. E is the engine of the chosen topic.
-const TOPICS = { dn: window.RallyEngine, hcf: window.RallyHCF };
+// Three topics share one game. E is the engine of the chosen topic.
+const TOPICS = { dn: window.RallyEngine, hcf: window.RallyHCF, pri: window.RallyPri };
 const TOPIC_TEXT = {
   dn: { small: 'Number Line', lede: 'Steer into the gate with the right answer. 15 questions over 3 laps, from ordering numbers up to powers.' },
   hcf: { small: 'H.C.F. &amp; L.C.M.', lede: 'Steer into the gate with the right answer. 15 questions over 3 laps, from powers and primes up to H.C.F. and L.C.M. problems.' },
+  pri: { small: '+ − × ÷', lede: 'Steer into the gate with the right answer. 15 questions over 3 laps: whole numbers, decimals and fractions.' },
 };
+// Answer text: stacked fractions where the topic has them. vlen is the width a text takes on screen.
+const fx = t => (E.fhtml ? E.fhtml(t) : t);
+const vlen = t => String(t).replace(/(\d+)\/(\d+)/g, (m, a, b) => 'x'.repeat(Math.max(a.length, b.length) + 1)).length;
 let E = TOPICS.dn;
 const $ = id => document.getElementById(id);
 const game = $('game'), veil = $('veil'), mid = $('mid'), tools = $('tools');
@@ -755,13 +792,32 @@ function gates() {
     const r = bh * 0.24;
     circ(x, top, r, edge);
     if (r > 5) { cx.fillStyle = '#fff'; cx.font = `700 ${r * 1.25}px Fredoka, sans-serif`; cx.fillText(LETTER[l], x, top + r * 0.06); }
-    const t = q.opts[l].t;
-    let fs = bh * 0.48;
-    cx.font = `800 ${fs}px Nunito, sans-serif`;
-    const mw = cx.measureText(t).width, room = bw * 0.84;
-    if (mw > room) { fs *= room / mw; cx.font = `800 ${fs}px Nunito, sans-serif`; }
-    if (fs > 4) { cx.fillStyle = '#14304d'; cx.fillText(t, x, top + bh * 0.58); }
+    signText(q.opts[l].t, x, top, bh, bw * 0.84);
   }
+}
+// The answer on a gate sign. A fraction is stacked: whole number, then numerator over denominator.
+function signText(t, x, top, bh, room) {
+  const m = String(t).match(/^(\$?)(?:(\d+) )?(\d+)\/(\d+)$/), font = z => `800 ${z}px Nunito, sans-serif`;
+  cx.fillStyle = '#14304d';
+  if (!m) {
+    let fs = bh * 0.48;
+    cx.font = font(fs);
+    const mw = cx.measureText(t).width;
+    if (mw > room) { fs *= room / mw; cx.font = font(fs); }
+    if (fs > 4) cx.fillText(t, x, top + bh * 0.58);
+    return;
+  }
+  const lead = m[1] + (m[2] || '');
+  let big = bh * 0.46, sm = bh * 0.3;
+  const size = () => { cx.font = font(big); const lw = lead ? cx.measureText(lead).width + big * 0.16 : 0; cx.font = font(sm); return [lw, Math.max(cx.measureText(m[3]).width, cx.measureText(m[4]).width) + sm * 0.3]; };
+  let [lw, fw] = size();
+  if (lw + fw > room) { const k = room / (lw + fw); big *= k; sm *= k; [lw, fw] = size(); }
+  if (sm < 3) return;
+  const x0 = x - (lw + fw) / 2, yb = top + bh * 0.53, fc = x0 + lw + fw / 2;
+  if (lead) { cx.font = font(big); cx.textAlign = 'left'; cx.fillText(lead, x0, yb); cx.textAlign = 'center'; }
+  cx.font = font(sm);
+  cx.fillText(m[3], fc, yb - sm * 0.55); cx.fillText(m[4], fc, yb + sm * 0.58);
+  cx.fillRect(fc - fw / 2 + sm * 0.1, yb - Math.max(0.6, sm * 0.05), fw - sm * 0.2, Math.max(1.2, sm * 0.1));
 }
 function finishLine() {
   const z = V.finish.z, y = Y(z), h = hw(z), c = W / 2, n = 12;
@@ -1065,7 +1121,9 @@ function ask() {
   R.phase = 'q'; R.pt = 0;
   // Long word problems get extra reading time: up to 6 s for the longest texts.
   const words = Math.max.apply(null, active().map(s => R.qs[s.p][R.i].text.replace(/<svg[\s\S]*<\/svg>|<[^>]+>/g, '').split(/\s+/).length));
-  const T = SPEEDS[G.speed][active().some(s => R.qs[s.p][R.i].long) ? 1 : 0] + Math.min(6, Math.max(0, (words - 16) * 0.25));
+  // long 2 (mixed fraction × ÷, two-step stories) gets 40% more on top of the long time.
+  const lg = Math.max.apply(null, active().map(s => +R.qs[s.p][R.i].long || 0));
+  const T = SPEEDS[G.speed][lg ? 1 : 0] + (lg > 1 ? Math.round(SPEEDS[G.speed][0] * 0.4) : 0) + Math.min(6, Math.max(0, (words - 16) * 0.25));
   R.QT0 = T;
   for (const s of active()) {
     const q = R.qs[s.p][R.i], pl = R.pl[s.p];
@@ -1076,8 +1134,8 @@ function ask() {
     s.V.gates = { q, z: ZSPAWN, res: null };
     s.lvl.textContent = !R.practice ? (q.retry ? `Level ${q.lvl}: try one like it` : `Level ${q.lvl}: ${E.LEVELS[q.lvl - 1]}`) : q.focus ? `Practise: ${E.TAGS[q.focus].name}` : pl.kind === 'challenge' ? `Challenge: Level ${q.lvl}` : `Practise: ${E.SKILLS[q.skill]}`;
     s.qEl.innerHTML = q.text;
-    s.opts.forEach((b, l) => { b.className = 'opt'; b.querySelector('span').textContent = q.opts[l].t; b.setAttribute('aria-label', `${LETTER[l]}: ${q.opts[l].t}`); });
-    s.bar.classList.toggle('long', q.opts.some(o => o.t.length > 6));
+    s.opts.forEach((b, l) => { b.className = 'opt'; b.querySelector('span').innerHTML = fx(q.opts[l].t); b.setAttribute('aria-label', `${LETTER[l]}: ${q.opts[l].t}`); });
+    s.bar.classList.toggle('long', q.opts.some(o => vlen(o.t) > 6));
     s.card.classList.remove('idle'); s.bar.classList.remove('idle');
     s.go.setAttribute('aria-pressed', false); s.go.disabled = false;
     lanes(s); stats(s); coach(s);
@@ -1130,10 +1188,10 @@ function openCard(s) {
   const R = G.race, pl = R.pl[s.p], q = R.qs[s.p][R.i], e = pl.log[pl.log.length - 1], ex = E.explain(q, e.chose);
   pl.sub = 'card'; pl.fixed = false; pl.miss = 0;
   const st = (name, html, cls) => (html ? `<div class="stage${cls ? ' ' + cls : ''}"><b>${name}</b><div>${html}</div></div>` : '');
-  const long = q.opts.some(o => o.t.length > 9);
-  s.fbc.innerHTML = `<h2>Not quite!</h2><p class="you">You chose <s>${q.opts[e.chose].t}</s>.</p><p class="why">${ex.why}</p>`
+  const long = q.opts.some(o => vlen(o.t) > 9);
+  s.fbc.innerHTML = `<h2>Not quite!</h2><p class="you">You chose <s>${fx(q.opts[e.chose].t)}</s>.</p><p class="why">${ex.why}</p>`
     + st('Concrete', ex.concrete && `<p>${ex.concrete}</p>`) + st('Pictorial', ex.pictorial)
-    + `<div class="fix"><p class="fixq">${ex.fix}</p><div class="chips${long ? ' long' : ''}">${q.opts.map((o, l) => `<button class="chip" data-l="${l}"${l === e.chose ? ' disabled' : ''}><i>${LETTER[l]}</i><span>${o.t}</span></button>`).join('')}</div><p class="fixhint" hidden></p></div>`
+    + `<div class="fix"><p class="fixq">${ex.fix}</p><div class="chips${long ? ' long' : ''}">${q.opts.map((o, l) => `<button class="chip" data-l="${l}"${l === e.chose ? ' disabled' : ''}><i>${LETTER[l]}</i><span>${fx(o.t)}</span></button>`).join('')}</div><p class="fixhint" hidden></p></div>`
     + st('Abstract', `<p class="abs">${ex.abstract}</p>`, 'absS')
     + `<button class="btn primary gotit">Got it<kbd>${G.mode === 1 ? 'Enter' : s.p ? 'I' : 'W'}</kbd></button>`;
   s.fbc.querySelector('.absS').hidden = true; s.fbc.querySelector('.gotit').hidden = true;
@@ -1244,7 +1302,7 @@ function action(p) { const R = G.race; if (R && R.phase === 'q' && R.pl[p].sub =
 function letter(p, l) { const R = G.race; if (R && R.phase === 'q' && R.pl[p].sub === 'card') fixTry(S[p], l); else setLane(p, l); }
 
 /* ---------- results ---------- */
-const SKILL_BADGE = { 'Compare': 'Number line ninja', 'Add and subtract': 'Adding ace', 'Subtract a negative': 'Double-negative boss', 'Multiply and divide': 'Sign rule star', 'Mixed': 'Order of operations pro', 'Powers and primes': 'Prime spotter', 'Prime factors': 'Factor finder', 'H.C.F.': 'H.C.F. hunter', 'L.C.M.': 'L.C.M. legend', 'Word problems': 'Problem solver' };
+const SKILL_BADGE = { 'Compare': 'Number line ninja', 'Add and subtract': 'Adding ace', 'Subtract a negative': 'Double-negative boss', 'Multiply and divide': 'Sign rule star', 'Mixed': 'Order of operations pro', 'Powers and primes': 'Prime spotter', 'Prime factors': 'Factor finder', 'H.C.F.': 'H.C.F. hunter', 'L.C.M.': 'L.C.M. legend', 'Word problems': 'Problem solver', 'Whole numbers': 'Column champion', 'Order of operations': 'Brackets boss', 'Decimals': 'Decimal point pro', 'Fractions + −': 'Fraction friend', 'Fractions × ÷': 'Flip-and-multiply star' };
 function badges(pl, practice) {
   const L = pl.log, out = [], Sm = E.summary(L);
   if (!practice) for (let l = 0; l < 3; l++) { const a = L.slice(l * 5, l * 5 + 5); if (a.length === 5 && a.every(e => e.ok)) { out.push(['star', l === 2 ? 'Perfect final lap' : `Perfect lap ${l + 1}`]); break; } }
@@ -1265,7 +1323,7 @@ function report(p, placeText, faceMood) {
     <div class="badges">${badges(pl, R.practice).map(b => `<span class="badge">${ICON[b[0]]}${b[1]}</span>`).join('')}</div>
     <h3>Skills</h3><div class="skills">${Sm.skills.map(k => `<div class="skill"><span>${k.name}</span><span class="sbar"><i style="width:${(k.right / k.total) * 100}%"></i></span><b>${k.right}/${k.total}</b></div>`).join('')}</div>
     ${Sm.top.length ? `<h3>Top mistakes</h3>${Sm.top.slice(0, G.mode === 2 ? 2 : 3).map(m => `<div class="mist"><b>${m.name} (${times(m.n)}).</b> ${m.tip}</div>`).join('')}` : '<p class="mut">No mistakes. Brilliant driving!</p>'}
-    <details><summary>See every question</summary><ol class="review">${qs.map((q, i) => { const e = pl.log[i]; return e ? `<li class="${e.ok ? 'ok' : 'no'}">${q.text.replace(' = ?', '')}: <b>${q.opts[q.ans].t}</b>${e.ok ? '' : ` (you chose <s>${q.opts[e.chose].t}</s>)`}</li>` : ''; }).join('')}</ol></details></section>`;
+    <details><summary>See every question</summary><ol class="review">${qs.map((q, i) => { const e = pl.log[i]; return e ? `<li class="${e.ok ? 'ok' : 'no'}">${q.text.replace(' = ?', '')}: <b>${fx(q.opts[q.ans].t)}</b>${e.ok ? '' : ` (you chose <s>${fx(q.opts[e.chose].t)}</s>)`}</li>` : ''; }).join('')}</ol></details></section>`;
 }
 function step(c, rank, label) { return `<div class="step r${rank}">${faceSpan(c, rank === 1 ? 'yay' : 'happy')}${rank === 1 ? CROWN : ''}<span class="pnm">${label}</span><div class="blk">${rank}</div></div>`; }
 function showResults() {

@@ -5,7 +5,7 @@ const OUT = path.join(__dirname, '..', '..', 'public', 'games', 'maths-rally', '
 
 function buildHtml() {
   const tpl = fs.readFileSync(path.join(__dirname, 'template.html'), 'utf8');
-  const eng = ['engine.js', 'engine-hcf.js'].map(f => fs.readFileSync(path.join(__dirname, f), 'utf8')).join('\n');
+  const eng = ['engine.js', 'engine-hcf.js', 'engine-pri.js'].map(f => fs.readFileSync(path.join(__dirname, f), 'utf8')).join('\n');
   if (!tpl.includes('/*ENGINE*/')) throw new Error('template.html: /*ENGINE*/ placeholder missing');
   return tpl.replace('/*ENGINE*/', () => eng);
 }

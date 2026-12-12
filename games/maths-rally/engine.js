@@ -302,7 +302,7 @@
         if (new Set(all.map(o => show(o[0]))).size < 3) continue;
         if (focus && !r.wrong.some(o => o[1] === focus)) continue;
         const opts = shuffle(all.map(([v, tag]) => ({ v, t: K.plus && typeof v === 'number' && v > 0 ? '+' + v : show(v), tag })));
-        return { kind, lvl: K.lvl, skill: K.skill, long: !!K.long, text: r.text, opts, ans: opts.findIndex(o => o.tag === null), d: r.d, focus: focus || null };
+        return { kind, lvl: K.lvl, skill: K.skill, long: K.long || 0, text: r.text, opts, ans: opts.findIndex(o => o.tag === null), d: r.d, focus: focus || null };
       }
       throw new Error(`No ${kind} question for ${focus}`);
     }

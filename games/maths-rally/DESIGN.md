@@ -133,9 +133,30 @@ The question types were matched against Ex 1A Q1–23, the Consolidation Corner,
 - Inside a web page frame (the department site), the game scrolls its frame fully on screen when racers are chosen and when a race starts. The site keeps the frame no taller than the screen.
 - The menu stays hidden behind "Loading…" until the script has run (`html.booted`). On the live site the buttons arrived before the script, so a first tap on H.C.F. and L.C.M. was lost.
 
+## Round 10 (2026-12-11): a third topic, + − × ÷ (Book 1A Chapter 0)
+
+- The Topic choice has a third button, **+ − × ÷** (Chapter 0: whole numbers, decimals, fractions), for students who need the primary-school arithmetic again. `engine-pri.js` has the same shape as the other two engines and exports `globalThis.RallyPri`.
+- All arithmetic is exact: decimals are fractions with a power of 10 below, so nothing is rounded. `work(ex)` works an expression out one operation at a time in the right order; it gives the worked lines, the numbered order of the operators (the Pictorial stage for order of operations) and the value.
+- Question types follow Book 1A Chapter 0 (sections 0.1, 0.3 and 0.4, Exercises A, C and D, the Revision Exercise and the multiple-choice questions), in new wording and numbers:
+
+| Level | Kinds | Book 1A Ch 0 section |
+|---|---|---|
+| 1 Whole numbers | `words`, `colsub`, `mult`, `quorem` | sum, difference, product, quotient; column subtraction; 2-digit × 2-digit; quotient and remainder |
+| 2 Order of operations | `order`, `brackets`, `phrase` | left to right, × ÷ before + −, brackets first, word sentences into expressions |
+| 3 Decimals | `decadd`, `decsub`, `decmul`, `dec10`, `decdiv` | line up the points, count decimal places, × ÷ by 10/100/1000, make the divisor whole |
+| 4 Fractions + − | `fconv`, `fcompare`, `fadd`, `fsub` | mixed ↔ improper, comparing (same denominator), unlike denominators by L.C.M., regrouping mixed fractions |
+| 5 Fractions × ÷ and problems | `fmul`, `fdiv`, `fword`, `money`, `mixword` | cancel, reciprocal, mixed fractions first; fraction of an amount, change from money, two-step stories |
+
+- Every wrong option is a real mistake with a tag, for example `smallbig` (smaller digit from larger), `noborrow` (regrouped but the next column not made smaller), `placevalue` and `partial` (2-digit ×), `overshoot`, `multfirst`, `leftright`, `alignright`, `dpline`, `addzero`, `shiftboth`, `addtops`, `denomonly`, `regroup`, `borrowten`, `mixedmul`, `noflip`, `flipfirst`, `onepart`, `askedwhat`, `onestep`, `signs`.
+- Feedback pictures: base-ten columns lined up on the decimal point (grey 0s fill empty places), an area model for 2-digit × 2-digit and for mixed × mixed (the 4 parts show what "wholes × wholes, fractions × fractions" misses), bags and left-overs for remainders, a 10 × 10 grid for 0.3 × 0.2, fraction bars cut into L.C.M. pieces, groups of pieces for whole ÷ fraction, bar models for fractions of an amount and for money.
+- Fractions are shown stacked everywhere: in the question, on the answer buttons and chips (`E.fhtml`), and on the gate signs (`signText` in the template draws them on the canvas). Screen readers hear the plain text ("2 5/6").
+- Mixed-fraction × and ÷ questions and two-step stories have `long: 2`: they get 40% of the short time on top of the long time (slow speed: 26 s).
+- Answers stay short enough for a gate (fraction answers at most 8 characters; denominators of mixed × ÷ answers at most 12, as in the textbook's examples).
+- `test-pri.cjs` works every answer out again with its own BigInt fractions from the text a student sees, checks every tag, hint, feedback picture (balanced HTML, the worked lines reach the answer), card and 3000 races, and the textbook's worked examples (48 ÷ 12 × 2 = 8, 5 1/6 − 3 3/4 = 1 5/12, 3 5/9 × 1 7/20 = 4 4/5, 3 3/7 ÷ 1 13/14 = 1 7/9, 2.35 × 1.6 = 3.76, 7.32 ÷ 0.24 = 30.5).
+
 ## On the department website
 
-- Source: `games/maths-rally/` (`template.html`, `engine.js`, `engine-hcf.js`, `build.cjs`, the two engine tests and this note).
-- `node games/maths-rally/build.cjs` writes the single page to `public/games/maths-rally/index.html`. Commit both. `tests/unit/maths-rally.test.ts` fails if the built page and the source differ, and runs both engine tests.
+- Source: `games/maths-rally/` (`template.html`, `engine.js`, `engine-hcf.js`, `engine-pri.js`, `build.cjs`, the three engine tests and this note).
+- `node games/maths-rally/build.cjs` writes the single page to `public/games/maths-rally/index.html`. Commit both. `tests/unit/maths-rally.test.ts` fails if the built page and the source differ, and runs all three engine tests.
 - The Web App `src/apps/maths-rally/` shows the page in a frame; the Student class link opens the page on its own, which is best on iPads.
 - The page loads Fredoka and Nunito from Google Fonts. Everything else is in the one file.

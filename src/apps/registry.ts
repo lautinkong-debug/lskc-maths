@@ -152,7 +152,7 @@ export const appRegistry: readonly AppEntry[] = [
   },
   {
     slug: "maths-rally",
-    topicCodes: ["1A01", "1A02"],
+    topicCodes: ["1A00", "1A01", "1A02"],
     title: mathsRallyCopy.title,
     topic: mathsRallyCopy.topic,
     levels: ["F1"],

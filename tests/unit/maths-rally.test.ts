@@ -30,7 +30,7 @@ describe("Maths Rally", () => {
     }
   });
 
-  it.each(["test-engine.cjs", "test-hcf.cjs"])(
+  it.each(["test-engine.cjs", "test-hcf.cjs", "test-pri.cjs"])(
     "passes %s: every answer worked out again from the question text",
     (file) => {
       expect(() =>
@@ -42,10 +42,10 @@ describe("Maths Rally", () => {
     60_000,
   );
 
-  it("is listed for F1 with both textbook chapters", () => {
+  it("is listed for F1 with its three textbook chapters", () => {
     expect(getApp("maths-rally")).toMatchObject({
       levels: ["F1"],
-      topicCodes: ["1A01", "1A02"],
+      topicCodes: ["1A00", "1A01", "1A02"],
     });
   });
 });
