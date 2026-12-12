@@ -395,13 +395,13 @@ table.vocab td:nth-child(even){color:var(--coral);font-size:1.2em}
 <div class="count" id="count" hidden aria-live="assertive"><div class="lights" id="lights"><i></i><i></i><i></i></div><b class="cnum" id="cnum">3</b></div>
 <div class="veil" id="veil">
   <section class="panel" id="startP" aria-labelledby="t1">
-    <h1 class="title" id="t1"><small id="tsmall">Number Line</small><span>Rally</span></h1>
-    <p class="lede" id="lede">Steer into the gate with the right answer. 15 questions over 3 laps, from ordering numbers up to powers.</p>
+    <h1 class="title" id="t1"><small id="tsmall">+ − × ÷</small><span>Rally</span></h1>
+    <p class="lede" id="lede">Steer into the gate with the right answer. 15 questions over 3 laps: whole numbers, decimals and fractions.</p>
     <p class="lbl" id="tpl">Topic</p>
     <div class="topics" role="radiogroup" aria-labelledby="tpl">
-      <button class="tp" role="radio" data-t="pri" aria-checked="false">+ − × ÷<small>Chapter 0: whole numbers, decimals, fractions</small></button>
+      <button class="tp" role="radio" data-t="pri" aria-checked="true">+ − × ÷<small>Chapter 0: whole numbers, decimals, fractions</small></button>
       <button class="tp" role="radio" data-t="hcf" aria-checked="false">H.C.F. and L.C.M.<small>Chapter 1: powers, primes, factors</small></button>
-      <button class="tp" role="radio" data-t="dn" aria-checked="true">Directed numbers<small>Chapter 2: + − × ÷ with negatives</small></button>
+      <button class="tp" role="radio" data-t="dn" aria-checked="false">Directed numbers<small>Chapter 2: + − × ÷ with negatives</small></button>
     </div>
     <p class="lbl" id="mpl">Players</p>
     <div class="modes" role="radiogroup" aria-labelledby="mpl">
@@ -2637,7 +2637,7 @@ function setMode(m) {
 }
 const bestKey = () => (G.topic === 'dn' ? 'best' : 'best_' + G.topic);
 function setTopic(tp) {
-  G.topic = TOPICS[tp] ? tp : 'dn'; store.set('topic', G.topic); E = TOPICS[G.topic];
+  G.topic = TOPICS[tp] ? tp : 'pri'; store.set('topic', G.topic); E = TOPICS[G.topic];
   document.querySelectorAll('.tp').forEach(b => b.setAttribute('aria-checked', b.dataset.t === G.topic));
   $('tsmall').innerHTML = TOPIC_TEXT[G.topic].small; $('lede').textContent = TOPIC_TEXT[G.topic].lede;
   G.best = store.get(bestKey(), null);
@@ -3210,7 +3210,7 @@ function boot(data) {
   if (data.mode) G.mode = data.mode === 2 ? 2 : 1;
   if (Array.isArray(data.chars) && data.chars.length === 2 && data.chars[0] !== data.chars[1]) G.chars = data.chars.slice();
   S.forEach((s, p) => { s.c = CH(G.chars[p]); who(s); });
-  setTopic(data.topic || store.get('topic', 'dn')); setMode(G.mode); toStart();
+  setTopic(data.topic || store.get('topic', 'pri')); setMode(G.mode); toStart();
   requestAnimationFrame(frame);
   document.documentElement.classList.add('booted');
 }
