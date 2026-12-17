@@ -2,6 +2,7 @@ import {
   circleCopy,
   classroomGamesCopy,
   copy,
+  errorsInMeasurementCopy,
   mathsRallyCopy,
 } from "@/lib/copy";
 
@@ -21,6 +22,7 @@ export const appTitles: Readonly<Record<string, string>> = {
   "algebra-simplification": copy.algebraSimplification.title,
   polynomials: copy.polynomials.title,
   "surface-area": copy.surfaceArea.title,
+  "errors-in-measurement": errorsInMeasurementCopy.title,
   congruence: copy.congruence.title,
   similarity: copy.similarity.title,
   "statistical-charts": copy.statisticalCharts.title,

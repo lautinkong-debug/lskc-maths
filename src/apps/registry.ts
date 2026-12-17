@@ -7,8 +7,10 @@ import {
   copy,
   circleCopy,
   classroomGamesCopy,
+  errorsInMeasurementCopy,
   mathsRallyCopy,
 } from "@/lib/copy";
+import ErrorsInMeasurementThumbnail from "./errors-in-measurement/Thumbnail";
 import MathsRallyThumbnail from "./maths-rally/Thumbnail";
 import QuadraticThumbnail from "./quadratic-explorer/Thumbnail";
 import UnitCircleThumbnail from "./unit-circle/Thumbnail";
@@ -116,6 +118,17 @@ export const appRegistry: readonly AppEntry[] = [
     summary: copy.surfaceArea.summary,
     thumbnail: SurfaceAreaThumbnail,
     load: () => import("./surface-area"),
+  },
+  {
+    slug: "errors-in-measurement",
+    topicCodes: ["2A01"],
+    title: errorsInMeasurementCopy.title,
+    topic: errorsInMeasurementCopy.topic,
+    levels: ["F2"],
+    strand: "measures-shape-space",
+    summary: errorsInMeasurementCopy.summary,
+    thumbnail: ErrorsInMeasurementThumbnail,
+    load: () => import("./errors-in-measurement"),
   },
   {
     slug: "congruence",

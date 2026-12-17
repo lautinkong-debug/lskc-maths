@@ -4533,6 +4533,15 @@ export const circleLessonCopy = {
 } as const;
 
 /** Maths Rally: the game's own wording lives in games/maths-rally/template.html. */
+export const errorsInMeasurementCopy = {
+  title: "Errors in Measurement",
+  topic: "F2 · 2A01 · Errors in Measurement",
+  summary:
+    "Predict, drag and explain: why the maximum error is half a scale interval, upper and lower limits, percentage error and ten common exam traps.",
+  frameTitle: "Errors in Measurement interactive studio",
+  tip: "On iPads, open the Student class link for the full screen. Big Text in the studio's top bar enlarges it for the projector.",
+} as const;
+
 export const mathsRallyCopy = {
   title: "Maths Rally",
   topic: "+ − × ÷ · H.C.F. and L.C.M. · Directed numbers",

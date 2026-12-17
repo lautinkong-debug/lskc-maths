@@ -22,6 +22,7 @@ import { PresentationFrame } from "./PresentationFrame";
 const classroomPages: Record<string, string | undefined> = {
   "circle-properties": "/apps/circle-properties/classroom",
   "maths-rally": "/games/maths-rally/index.html",
+  "errors-in-measurement": "/studios/errors-in-measurement/index.html",
 };
 
 const components = Object.fromEntries(
