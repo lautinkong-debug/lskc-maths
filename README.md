@@ -3,7 +3,7 @@
 The Mathematics Department website for S.T.F.A. Lee Shau Kee College. It has
 interactive Web Apps and a Mistakes Book for PDF, DOCX and HTML correction notes.
 
-**Continuing the work?** Read [the handover](docs/HANDOVER.md) first (updated 29 Dec 2026).
+**Continuing the work?** Read [the handover](docs/HANDOVER.md) first (updated 30 Dec 2026).
 It lists where the code is on the owner's PC, the owner's rules, the 16 Web Apps, how to
 publish and the open items. Some sections below are older.
 
@@ -21,10 +21,10 @@ Earlier feature branches are superseded; their commits remain in Git history.
 
 ## Run and test on this computer
 
-Node.js and Java are already installed on the owner's computer. The folder named
-below is the first clone and is out of date; for new work, make a fresh worktree as
-shown in [the handover](docs/HANDOVER.md), section 3. In **Windows PowerShell**,
-enter these commands one line at a time:
+Node.js and Java are already installed on the owner's computer. Since 30 Dec 2026 the
+code is in one folder, `C:\Users\t28ltk\Projects\lskc-maths`. Before starting new work
+there, read [the handover](docs/HANDOVER.md), section 3. In **Windows PowerShell**, enter
+these commands one line at a time:
 
 ```powershell
 cd 'C:\Users\t28ltk\Projects\lskc-maths'

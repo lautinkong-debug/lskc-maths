@@ -23,7 +23,7 @@ section 13).
   **public**, so never put secrets or private links in it. Branch `main` is the truth.
 - **A push to `main` goes live.** Vercel builds it for production in a few minutes. There
   is no staging step between the push and the students.
-- **State on 29 Dec 2026.** `main` was `c3a6be1`, with 16 Web Apps (section 7).
+- **State on 30 Dec 2026.** `main` was `c8194a8`, with 16 Web Apps (section 7).
 
 ## 2. The owner's rules
 
@@ -58,52 +58,75 @@ Do not break these:
 
 ## 3. Where the code is on the owner's PC
 
-This is a snapshot from 29 Dec 2026. In any of these folders, `git worktree list` shows
-the current list.
+Since 30 Dec 2026 there is **one code folder**. Tim, Claude and Codex all work in it.
 
-All the up-to-date copies share one git store, kept in
-`C:\Users\t28ltk\Projects\lskc-maths (Chatgpt)\out\circle-release-main\.git`. The others
-are git worktrees of it.
+| Folder                                             | What it is                                                                                                                                         | Use it?                                                                                     |
+| -------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
+| `C:\Users\t28ltk\Projects\lskc-maths`              | The code folder: a clone of GitHub on `main`, with `node_modules` and the demo `.env.local`.                                                       | Yes. Start every piece of work here (see below).                                            |
+| `C:\Users\t28ltk\Projects\lskc-maths-work\<task>`  | Optional extra copies (git worktrees of the folder above) for when another session is already busy in the code folder.                            | Make one only when you need it. Remove it once its work is on GitHub.                       |
+| `C:\Users\t28ltk\Projects\lskc-maths-archive`      | Everything from the old folders that was not on GitHub, the owner's media and teaching files, and the old folders themselves in `old-folders\`. `README.txt` lists it all. | Read only. Never work in it. The owner decides when `old-folders\` is deleted (about 30 Jan 2027). |
 
-| Folder                                                                     | Branch (29 Dec 2026)                       | What it is                                                                                                                                                                                                                                 | Use it?                                                                         |
-| -------------------------------------------------------------------------- | ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------- |
-| `C:\Users\t28ltk\Projects\lskc-maths (Chatgpt)\out\circle-release-main`    | `claude/lcm-hcf-tug-of-war`                | The main checkout. It holds **another session's uncommitted Tug of War work**: `src/apps/classroom-games/` changes, `CustomBank.tsx`, `tug/`, `useFullscreen.ts`, `tests/e2e/tug-of-war.spec.ts`, plus `copy.ts`, `PLAN.md` and `next.config.ts` edits. | Read only. Never edit, stash, reset or switch branches here. Make new worktrees from it. |
-| `C:\Users\t28ltk\Projects\lskc-maths (Chatgpt)\out\errors-in-measurement`  | `claude/handover-notes`                    | A clean worktree of `main`, with its own `node_modules` and `.env.local`. The Errors in Measurement app and this file were written here.                                                                                                     | Yes, for small follow-ups. Start a new branch from `origin/main` first.          |
-| `C:\Users\t28ltk\Projects\lskc-maths (Chatgpt)\out\circle-guided-preview`  | `codex/circle-guided-preview` (`acdd8f9`)  | An older Codex preview of Circle Lab.                                                                                                                                                                                                      | Leave it.                                                                       |
-| `C:\Users\t28ltk\Projects\lskc-maths (Chatgpt)\out\site-ux-preview`        | `codex/site-navigation-redesign` (`a85dc4a`) | A Codex preview of the site navigation.                                                                                                                                                                                                    | Leave it.                                                                       |
-| `C:\Users\t28ltk\AppData\Local\Temp\claude\s\535973695941\scratchpad\site2` | `claude/maths-rally-arith` (`6281bda`)     | A temporary worktree for Maths Rally. Its work is already on `main`.                                                                                                                                                                         | Leave it. Windows may clear it.                                                 |
-| `C:\Users\t28ltk\Projects\lskc-maths (Chatgpt)`                            | `LSKC-Mathematics-Department-Website` (`b1eb3df`, 24 Oct 2026) | A separate, older clone with its own uncommitted changes. The folders above sit in its `out\` folder, which it ignores.                                                                                                                  | Do not work here. It is out of date.                                            |
-| `C:\Users\t28ltk\Projects\lskc-maths`                                      | `main` (`bee9597`, 26 Sep 2026)            | The first clone. The README's "Run" section still names it.                                                                                                                                                                                 | Do not work here. It is out of date.                                            |
+**Old paths are retired.** Older notes and sessions may name
+`C:\Users\t28ltk\Projects\lskc-maths (Chatgpt)` and its `out\` worktrees
+(`circle-release-main`, `errors-in-measurement`, `circle-guided-preview`, `site-ux-preview`),
+or the Codex worktrees in `C:\Users\t28ltk\.codex\worktrees\`. Their work is on GitHub or in
+the archive, and the folders are moved into `old-folders\`. Do not recreate them.
 
 ### Start new work safely
 
+In the code folder, check first that nobody else is working there:
+
 ```powershell
-cd "C:\Users\t28ltk\Projects\lskc-maths (Chatgpt)\out\circle-release-main"
-git fetch origin
-git worktree add "..\my-task" -b claude/my-task origin/main
-cd "..\my-task"
-Copy-Item "..\errors-in-measurement\.env.local" .env.local
-npm ci
-npm run build
+cd C:\Users\t28ltk\Projects\lskc-maths
+git status
 ```
 
+- **Clean and on `main`:** work here on a new branch.
+
+  ```powershell
+  git pull --ff-only
+  git switch -c claude/my-task
+  npm ci
+  ```
+
+  When the work is on GitHub, go back with `git switch main` and `git pull --ff-only`.
+
+- **Not clean, or on another branch:** another session is working. Leave it alone and make
+  your own copy:
+
+  ```powershell
+  git fetch origin
+  git worktree add ..\lskc-maths-work\my-task -b claude/my-task origin/main
+  cd ..\lskc-maths-work\my-task
+  Copy-Item ..\..\lskc-maths\.env.local .env.local
+  npm ci
+  npm run build
+  ```
+
+  When its work is on GitHub, remove it from the code folder with
+  `git worktree remove ..\lskc-maths-work\my-task`.
+
+Rules for both:
+
 - **`.env.local`** holds only the demo emulator settings (`demo-lskc-maths`), with no
-  secrets. If no copy exists, make it from `.env.example`.
+  secrets. If no copy exists, make it from `.env.example`. A spare copy is in the archive:
+  `settings\env.local.demo`.
 - **Run `npm ci` in each new worktree.** Do not link `node_modules` from another folder.
   Turbopack refuses a `node_modules` junction that points outside the project ("Symlink
   [project]/node_modules is invalid").
 - **Build before the type check.** `npx tsc --noEmit` fails on `PageProps` / `LayoutProps`
   in a fresh worktree until a build has made `.next/types`.
 - **Other sessions.** Several AI sessions and Codex may work on this PC at the same time.
-  Commit only the files you changed. Never stash, reset or switch branches in a folder you
-  did not create.
+  Commit only the files you changed. Never stash, reset or switch branches under another
+  session's uncommitted work.
 - **Git identity.** This PC has no git name or email set. Commit as the owner, like the
   earlier commits, without changing the git config:
   `git -c user.name="Tin Kong Lau" -c user.email="t28ltk@lskc.edu.hk" commit ...`
 - **Commit messages** are one plain sentence, for example "Add the Errors in Measurement
   studio to the F2 Web Apps". Claude adds a `Co-Authored-By` line at the end.
-- **Quote paths.** The paths contain spaces and brackets (`lskc-maths (Chatgpt)`), so always
-  put them in quotes.
+- **Two `.claude` folders** (`src\apps\.claude\` and `src\apps\circle-properties\.claude\`)
+  hold the owner's preview settings. They are not in git, and this PC lists them in
+  `.git/info/exclude`, so `git status` does not show them. Leave them; never commit them.
 
 ### The owner's source files outside the repository
 
@@ -112,8 +135,8 @@ npm run build
 | Teaching files (worksheets, scripts)          | `G:\My Drive\02_Mathematics\`                                                                                                                                                                                                                              |
 | Errors in Measurement studio, original file   | `G:\My Drive\02_Mathematics\F2\04_AI Lesson Worksheet\2A01_Errors in Measurement\LW1.2C_WhyHalfAGap\Precision_Studio_AllInOne_v3.html`                                                                                                                     |
 | Paper-folding worksheet (angle at the centre) | `C:\Users\t28ltk\OneDrive\02_PGDE_HKU\EDUC6750 Collaborative lesson inquiry [Section FBI, 2026]\Worksheet - Angle at Centre Twice Angle at Circumference.docx`. Beside it: `Paper folding - Angle at Centre Twice Angle at Circumference.html` and `.mp4`. |
-| Stand-alone folding page and its video scripts | `C:\Users\t28ltk\Projects\lskc-maths (Chatgpt)\out\circle-release-main\out\angle-centre-folding\` (git-ignored, on this PC only)                                                                                                                          |
-| Circle Lab layout before/after screenshots    | `C:\Users\t28ltk\Projects\lskc-maths (Chatgpt)\out\circle-release-main\out\circle-calm-layout\` (git-ignored)                                                                                                                                              |
+| Stand-alone folding page and its video scripts | `C:\Users\t28ltk\Projects\lskc-maths-archive\media\paper-folding-animation\`                                                                                                                          |
+| Circle Lab layout before/after screenshots    | `C:\Users\t28ltk\Projects\lskc-maths-archive\media\circle-calm-layout-screenshots\`                                                                                                                                              |
 
 ## 4. Map of the repository
 
@@ -320,10 +343,14 @@ These are good next jobs for polishing the site. Ask the owner before starting a
   labels that changed or went: "Settings", "Got it", and "Tools: measurements, snapping and
   sliders".
 - **Errors in Measurement** has no dark mode. The frame shows the owner's file as it is.
-- **Tug of War** (Classroom games, H.C.F./L.C.M.) was published on 30 Dec 2026. The
-  uncommitted copy left in `out\circle-release-main` is now out of date: do not commit it.
-  Its known trade-off: on a 600 px tall screen the wrong-answer working shrinks to about
+- **Tug of War** (Classroom games, H.C.F./L.C.M.) was published on 30 Dec 2026. An older,
+  uncommitted copy sits in the archive's `old-folders\`: never commit it. Its known trade-off: on a 600 px tall screen the wrong-answer working shrinks to about
   13 px (see the 08/12/2026 entries in `PLAN.md`).
+- **Maths Rally test fails now and then.** About one run in five,
+  `games/maths-rally/test-pri.cjs` (run by `tests/unit/maths-rally.test.ts`) builds a race in
+  which one level shows the same kind of question twice, and fails with "repeated kind in
+  level 2". Every answer is still right. Fix the race builder in `games/maths-rally/` so each
+  level of three always has three kinds, then rebuild with `node games/maths-rally/build.cjs`.
 - **Launch tasks** in the Phase 8 list of `PLAN.md` are still open:
   - Storage CORS
   - the seven `expireAt` TTL policies
@@ -332,13 +359,13 @@ These are good next jobs for polishing the site. Ask the owner before starting a
   - the Blaze budget alert
 
   The owner does these in the Firebase console.
-- **Old folder in the README.** The README's "Run" section still uses the old folder
-  `C:\Users\t28ltk\Projects\lskc-maths`. Use a new worktree instead (section 3).
 
 ## 12. Recent history (newest first)
 
 | Commit    | Date        | What                                                              |
 | --------- | ----------- | ----------------------------------------------------------------- |
+| `c8194a8` | 30 Dec 2026 | Tug of War for H.C.F./L.C.M. added to Classroom Games |
+| `c2320a4` | 30 Dec 2026 | This handover note |
 | `c3a6be1` | 17 Dec 2026 | Errors in Measurement studio added to the F2 Web Apps              |
 | `6281bda` | 11 Dec 2026 | Maths Rally opens on + − × ÷ for a first visit                     |
 | `562c191` | 11 Dec 2026 | Maths Rally third topic: + − × ÷                                   |
@@ -354,7 +381,8 @@ For more, run `git log --oneline origin/main`, and read the top of `PLAN.md`.
 
 When you finish a piece of work:
 
-- Update the folder table in section 3 if you add or remove a worktree.
+- Keep section 3 true: one code folder. Remove any copy you made in `lskc-maths-work` once
+  its work is on GitHub.
 - Add any new app to section 7.
 - Take finished items out of section 11.
 - Add a line to section 12.
