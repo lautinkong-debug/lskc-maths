@@ -3,6 +3,10 @@
 The Mathematics Department website for S.T.F.A. Lee Shau Kee College. It has
 interactive Web Apps and a Mistakes Book for PDF, DOCX and HTML correction notes.
 
+**Continuing the work?** Read [the handover](docs/HANDOVER.md) first (updated 29 Dec 2026).
+It lists where the code is on the owner's PC, the owner's rules, the 16 Web Apps, how to
+publish and the open items. Some sections below are older.
+
 ## Latest official source — 11/10/2026
 
 Use **`main`** for the complete current website:
@@ -17,8 +21,10 @@ Earlier feature branches are superseded; their commits remain in Git history.
 
 ## Run and test on this computer
 
-Node.js and Java are already installed on the owner's computer. In **Windows
-PowerShell**, enter these commands one line at a time:
+Node.js and Java are already installed on the owner's computer. The folder named
+below is the first clone and is out of date; for new work, make a fresh worktree as
+shown in [the handover](docs/HANDOVER.md), section 3. In **Windows PowerShell**,
+enter these commands one line at a time:
 
 ```powershell
 cd 'C:\Users\t28ltk\Projects\lskc-maths'
@@ -74,9 +80,10 @@ Production and Preview have the six public Firebase web settings,
 account, `vercel-maths@lskc-maths-2026.iam.gserviceaccount.com`, has only
 `roles/datastore.user`. The credential must never enter git or browser code.
 
-The site was uploaded from this local checkout using `vercel deploy --prod`.
-GitHub automatic deployments have not been connected. Keep `.env.local` on the
-demo emulators; do not replace it with production settings.
+The first upload used `vercel deploy --prod`. Since then GitHub has been connected:
+every push to `main` deploys to production automatically (checked 29 Dec 2026), so
+do not run `vercel deploy`. Keep `.env.local` on the demo emulators; do not replace
+it with production settings.
 
 Remaining launch work: the owner must enable Blaze billing and create a budget
 alert, then create the Storage bucket, deploy Storage rules, set CORS for
