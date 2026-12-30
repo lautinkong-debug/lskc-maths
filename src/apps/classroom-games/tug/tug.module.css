@@ -1,0 +1,1116 @@
+/* Tug of War — a sunny sports-day field, in the bright style of the other
+   classroom games. The teams keep the school colours: red on the left,
+   blue on the right. */
+
+/*
+ * Scene paint: illustration colours for the field (sky, sun, grass, mud),
+ * like the creature paints in creatures.ts. Interface colours (text, team
+ * colours, buttons) still come from the theme tokens.
+ */
+.stage,
+.arena {
+  --sky-top: #5fb8ec;
+  --sky-low: #d9f1fb;
+  --sun: #ffd447;
+  --cloud: #ffffff;
+  --hill-far: #a3d78a;
+  --hill-near: #85c768;
+  --grass: #72bd53;
+  --grass-light: #80c661;
+  --grass-near: #62ad45;
+  --grass-deep: #4f9a38;
+  --mud: #8b5a2b;
+  --mud-wet: #6c4220;
+  --chalk: #ffffff;
+  --pole: #59606a;
+  --dust: #e0cba6;
+  --card-shadow: 0 10px 24px rgb(0 0 0 / 0.16);
+}
+
+.stage:fullscreen {
+  overflow: auto;
+  padding: 0.5rem 1rem 1rem;
+}
+
+/* ---------- The game screen: field on top, question cards on the grass ---------- */
+.game {
+  --pad: clamp(0.5rem, 1vw, 1rem);
+  display: grid;
+  grid-template-areas: "arena" "status" "play" "keys";
+  gap: 0.6rem;
+  padding: 0 var(--pad) var(--pad);
+  border-radius: 1rem;
+  background: linear-gradient(var(--grass-near), var(--grass-deep));
+  /* Confetti may fly over the field, but never off the game screen. */
+  overflow: clip;
+}
+.arena {
+  grid-area: arena;
+}
+.status {
+  grid-area: status;
+}
+.panels,
+.results {
+  grid-area: play;
+}
+.keys {
+  grid-area: keys;
+}
+.arena {
+  position: relative;
+  height: min(clamp(150px, 36vh, 420px), 36vw);
+  margin-inline: calc(-1 * var(--pad));
+  overflow: hidden;
+  border-radius: 1rem 1rem 0 0;
+  background: var(--grass-near);
+}
+.arenaArt {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* Scene */
+.skyTop {
+  stop-color: var(--sky-top);
+}
+.skyLow {
+  stop-color: var(--sky-low);
+}
+.sun {
+  fill: var(--sun);
+}
+.sunHalo {
+  fill: var(--sun);
+  opacity: 0.35;
+}
+.cloud {
+  fill: var(--cloud);
+  opacity: 0.95;
+}
+.drift {
+  animation: drift 30s ease-in-out infinite alternate;
+}
+.hillFar {
+  fill: var(--hill-far);
+}
+.hillNear {
+  fill: var(--hill-near);
+}
+.grass {
+  fill: var(--grass);
+}
+.grassLight {
+  fill: var(--grass-light);
+}
+.grassNear {
+  fill: var(--grass-near);
+}
+.mud {
+  fill: var(--mud);
+}
+.mudWet {
+  fill: var(--mud-wet);
+}
+.chalk,
+.centreLine {
+  fill: none;
+  stroke: var(--chalk);
+  stroke-width: 4;
+  opacity: 0.85;
+}
+.centreLine {
+  stroke-dasharray: 10 8;
+}
+.pole {
+  fill: none;
+  stroke: var(--pole);
+  stroke-width: 3.5;
+  stroke-linecap: round;
+}
+.poleTop {
+  fill: var(--color-gold);
+}
+.shadow {
+  fill: black;
+  opacity: 0.16;
+}
+.track {
+  fill: white;
+}
+.trackShadow {
+  fill: black;
+  opacity: 0.14;
+}
+.trackNumber {
+  fill: var(--color-pencil);
+  font-family: var(--font-sans);
+  font-weight: 700;
+}
+.slide {
+  transition: transform 600ms cubic-bezier(0.34, 1.4, 0.64, 1);
+}
+.bob {
+  transform-box: fill-box;
+  animation: bob 2.6s ease-in-out infinite;
+}
+.jump {
+  transform-box: fill-box;
+  animation: jump 0.9s ease-in-out infinite;
+}
+/* A and B run the same movement; switching class restarts it for each pull. */
+.heaveA,
+.heaveB,
+.stumbleA,
+.stumbleB {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+}
+.heaveA {
+  animation: heaveA 620ms ease-out;
+}
+.heaveB {
+  animation: heaveB 620ms ease-out;
+}
+.stumbleA {
+  animation: stumbleA 620ms ease-out;
+}
+.stumbleB {
+  animation: stumbleB 620ms ease-out;
+}
+.dust circle {
+  fill: var(--dust);
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: puff 700ms ease-out both;
+}
+.rise {
+  font-family: var(--font-sans);
+  font-size: 50px;
+  font-weight: 700;
+  paint-order: stroke;
+  stroke: white;
+  stroke-width: 8px;
+  stroke-linejoin: round;
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: rise 1100ms ease-out both;
+}
+@keyframes drift {
+  to {
+    transform: translateX(60px);
+  }
+}
+@keyframes bob {
+  50% {
+    transform: translateY(-3px);
+  }
+}
+@keyframes jump {
+  50% {
+    transform: translateY(-18px);
+  }
+}
+@keyframes heaveA {
+  30% {
+    transform: translateX(-14px) rotate(-9deg);
+  }
+  65% {
+    transform: translateX(-5px) rotate(-3deg);
+  }
+}
+@keyframes heaveB {
+  30% {
+    transform: translateX(-14px) rotate(-9deg);
+  }
+  65% {
+    transform: translateX(-5px) rotate(-3deg);
+  }
+}
+@keyframes stumbleA {
+  25% {
+    transform: translateX(12px) rotate(9deg);
+  }
+  60% {
+    transform: translateX(4px) rotate(-3deg);
+  }
+}
+@keyframes stumbleB {
+  25% {
+    transform: translateX(12px) rotate(9deg);
+  }
+  60% {
+    transform: translateX(4px) rotate(-3deg);
+  }
+}
+@keyframes puff {
+  0% {
+    opacity: 0.95;
+    transform: translate(0, 0) scale(0.4);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--dx), -16px) scale(1.7);
+  }
+}
+@keyframes rise {
+  0% {
+    opacity: 0;
+    transform: translateY(14px) scale(0.4);
+  }
+  20% {
+    opacity: 1;
+    transform: translateY(0) scale(1.25);
+  }
+  35% {
+    transform: translateY(-4px) scale(1);
+  }
+  75% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-36px) scale(1);
+  }
+}
+
+/* Confetti rain over the field when a team wins. */
+.rain {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.rain i {
+  position: absolute;
+  top: -16px;
+  width: 10px;
+  height: 14px;
+  border-radius: 2px;
+  background: var(--c);
+  animation-name: fall;
+  animation-timing-function: linear;
+  animation-iteration-count: 3;
+  animation-fill-mode: both;
+}
+.rain i[data-round] {
+  height: 10px;
+  border-radius: 50%;
+}
+@keyframes fall {
+  0% {
+    transform: translate(0, 0) rotate(0deg);
+  }
+  50% {
+    transform: translate(18px, 280px) rotate(270deg);
+  }
+  100% {
+    transform: translate(0, 560px) rotate(540deg);
+  }
+}
+
+/* ---------- Status and keyboard pills on the grass ---------- */
+.status {
+  justify-self: center;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: baseline;
+  gap: 0.2rem 0.7rem;
+  padding: 0.25rem 1.1rem;
+  border-radius: 1.25rem;
+  background: white;
+  box-shadow: 0 3px 0 rgb(0 0 0 / 0.15);
+  font-size: clamp(0.95rem, 1.4vw, 1.3rem);
+  text-align: center;
+}
+.status:empty {
+  display: none;
+}
+.status span {
+  color: var(--color-pencil);
+}
+.keys {
+  justify-self: center;
+  padding: 0.2rem 0.9rem;
+  border-radius: 999px;
+  background: rgb(0 0 0 / 0.32);
+  color: white;
+  font-size: 0.85rem;
+  text-align: center;
+}
+
+/* ---------- Question cards ---------- */
+.panels,
+.reports,
+.pickTeams {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(0.6rem, 1.2vw, 1rem);
+}
+.panel,
+.report,
+.pickTeam {
+  min-width: 0;
+  border: 3px solid color-mix(in srgb, var(--team) 28%, white);
+  border-radius: 1rem;
+  background: white;
+  box-shadow:
+    0 6px 0 color-mix(in srgb, var(--team) 45%, white),
+    var(--card-shadow);
+}
+.panel {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  padding: clamp(0.6rem, 1.2vw, 1rem);
+  touch-action: manipulation;
+}
+.panel[data-flash] {
+  animation: glow 800ms ease-out;
+}
+@keyframes glow {
+  0% {
+    background: color-mix(in srgb, var(--color-highlight) 55%, white);
+    box-shadow:
+      0 6px 0 var(--color-gold),
+      0 0 0 6px var(--color-highlight),
+      var(--card-shadow);
+  }
+}
+.panelHead {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.2rem 0.3rem 0.2rem 0.2rem;
+  border-radius: 999px;
+  background: var(--team);
+  color: white;
+}
+.panelHead h3 {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  color: white;
+  font-size: clamp(1.05rem, 1.7vw, 1.55rem);
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.avatar {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: clamp(2.2rem, 3.2vw, 3.2rem);
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: 50%;
+  background: white;
+}
+.mini {
+  flex: none;
+  width: clamp(2.4rem, 3.4vw, 3.4rem);
+  height: auto;
+}
+.avatar .mini {
+  width: 92%;
+}
+.level {
+  padding: 0.1rem 0.6rem;
+  border: 1.5px solid rgb(255 255 255 / 0.75);
+  border-radius: 999px;
+  color: white;
+  font-size: 0.85rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.score {
+  padding: 0.15rem 0.8rem;
+  border-radius: 999px;
+  background: white;
+  color: var(--team);
+  font-size: clamp(0.95rem, 1.3vw, 1.25rem);
+  font-weight: 700;
+  white-space: nowrap;
+}
+.pop {
+  display: inline-block;
+  animation: pop 500ms cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+@keyframes pop {
+  35% {
+    transform: scale(1.5);
+  }
+}
+.question {
+  color: var(--color-graphite);
+  font-size: clamp(1.15rem, 2.1vw, 2.05rem);
+  font-weight: 650;
+  line-height: 1.3;
+}
+.panel > p.question {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  justify-content: safe center;
+  text-align: center;
+}
+.question[data-small] {
+  color: var(--color-pencil);
+  font-size: 0.8em;
+  font-weight: 500;
+}
+
+/* Answer buttons: chunky, with a pressable edge. */
+.choices {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.6rem;
+}
+.choice {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: clamp(54px, 8vh, 92px);
+  padding: 0.3rem 2.6rem;
+  border: 2px solid color-mix(in srgb, var(--team) 30%, white);
+  border-radius: 0.9rem;
+  background: color-mix(in srgb, var(--team) 5%, white);
+  box-shadow: 0 5px 0 color-mix(in srgb, var(--team) 40%, white);
+  color: var(--color-graphite);
+  font-size: clamp(1.25rem, 2.4vw, 2.3rem);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  transition:
+    transform 90ms ease,
+    box-shadow 90ms ease,
+    background-color 150ms ease;
+}
+.choice:hover:not(:disabled) {
+  border-color: var(--team);
+  background: color-mix(in srgb, var(--team) 10%, white);
+  transform: translateY(-2px);
+  box-shadow: 0 7px 0 color-mix(in srgb, var(--team) 45%, white);
+}
+.choice:active:not(:disabled) {
+  transform: translateY(4px);
+  box-shadow: 0 1px 0 color-mix(in srgb, var(--team) 45%, white);
+}
+.choice:disabled {
+  cursor: default;
+}
+.choice:disabled:not([data-state]) {
+  opacity: 0.5;
+}
+.choice[data-state="right"] {
+  z-index: 1;
+  border-color: var(--color-gold);
+  background: var(--color-highlight);
+  box-shadow: 0 5px 0 var(--color-gold);
+  animation: bounce 450ms cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+@keyframes bounce {
+  40% {
+    transform: scale(1.08);
+  }
+}
+.choice kbd {
+  position: absolute;
+  top: 50%;
+  left: 0.45rem;
+  min-width: 1.6rem;
+  padding: 0.05rem 0.35rem;
+  border-radius: 0.35rem;
+  background: var(--team);
+  box-shadow: 0 2px 0 rgb(0 0 0 / 0.25);
+  color: white;
+  font-family: var(--font-sans);
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-align: center;
+  transform: translateY(-50%);
+}
+
+/* The teacher's stamp and the confetti burst after a right answer. */
+.stampRight {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: 3;
+  display: grid;
+  justify-items: center;
+  padding: 0.25rem 1rem;
+  border: 4px solid var(--color-crimson);
+  border-radius: 0.6rem;
+  background: white;
+  box-shadow: 0 6px 18px rgb(0 0 0 / 0.2);
+  color: var(--color-crimson);
+  font-family: var(--font-display);
+  font-size: clamp(1.4rem, 2.8vw, 2.6rem);
+  font-weight: 700;
+  line-height: 1.15;
+  white-space: nowrap;
+  pointer-events: none;
+  transform: translate(-50%, -50%) rotate(-6deg);
+  animation: stamp 420ms cubic-bezier(0.3, 1.5, 0.5, 1);
+}
+@keyframes stamp {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -50%) rotate(-14deg) scale(2.2);
+  }
+  60% {
+    opacity: 1;
+  }
+}
+.streak {
+  color: var(--color-navy);
+  font-family: var(--font-sans);
+  font-size: 0.55em;
+  font-weight: 700;
+}
+.burst {
+  position: absolute;
+  z-index: 2;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+.burst i {
+  position: absolute;
+  top: -4px;
+  left: -5px;
+  width: 10px;
+  height: 8px;
+  border-radius: 2px;
+  background: var(--c);
+  opacity: 0;
+  animation: burst 850ms cubic-bezier(0.15, 0.7, 0.3, 1) both;
+}
+.burst i[data-round] {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+}
+@keyframes burst {
+  0% {
+    opacity: 1;
+    transform: translate(0, 0) rotate(0deg) scale(0.5);
+  }
+  75% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--dx), var(--dy)) rotate(var(--spin)) scale(1);
+  }
+}
+
+/* ---------- Feedback after a wrong answer ---------- */
+/* Sizes inside the feedback are in em, so the whole block can shrink to fit. */
+.feedback {
+  display: grid;
+  align-content: start;
+  justify-items: start;
+  gap: 0.4em;
+  font-size: clamp(1rem, 1.5vw, 1.5rem);
+}
+.nextRow {
+  flex: none;
+  display: flex;
+}
+.wrongLine {
+  color: var(--color-crimson-deep);
+  font-size: 1em;
+  font-weight: 700;
+}
+.wrongLine span {
+  color: var(--color-pencil);
+  font-weight: 500;
+}
+.working {
+  display: grid;
+  gap: 0.3em;
+  width: 100%;
+}
+.working > div {
+  display: grid;
+  gap: 0.3em;
+}
+.reason {
+  padding-left: 0.5em;
+  border-left: 5px solid var(--color-highlight);
+  color: var(--color-navy);
+  font-weight: 650;
+  font-size: 0.9em;
+}
+.how {
+  color: var(--color-pencil);
+  font-size: 0.75em;
+}
+.row {
+  display: flex;
+  align-items: center;
+  gap: 0.4em;
+}
+.rowLabel {
+  flex: none;
+  min-width: 2.6em;
+  font-size: 0.85em;
+  color: var(--color-graphite);
+  font-weight: 700;
+  text-align: right;
+}
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25em;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.chips li {
+  min-width: 2.2em;
+  padding: 0.1em 0.4em;
+  border: 1px solid var(--color-grid-strong);
+  border-radius: 0.3rem;
+  background: white;
+  font-size: 0.85em;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+.chips li[data-common] {
+  border-color: var(--color-gold);
+  background: var(--color-highlight);
+}
+.chips li[data-answer] {
+  border: 3px solid var(--color-crimson);
+  border-radius: 999px;
+  font-weight: 800;
+}
+.chips li[data-no] {
+  color: var(--color-pencil);
+}
+.chips li b {
+  color: var(--color-pencil);
+}
+.chips li[data-answer] b {
+  color: var(--color-crimson);
+}
+.result {
+  color: var(--color-navy);
+  font-size: 1em;
+  font-weight: 800;
+}
+
+/* ---------- Results ---------- */
+.results {
+  display: grid;
+  gap: 0.9rem;
+  padding: 0.2rem 0 0.4rem;
+}
+.winner {
+  justify-self: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(0.6rem, 2vw, 1.5rem);
+  padding: 0.4rem 1.4rem 0.4rem 0.6rem;
+  border-radius: 1rem;
+  background: white;
+  box-shadow:
+    0 6px 0 color-mix(in srgb, var(--team) 45%, white),
+    var(--card-shadow);
+}
+.winnerArt {
+  width: clamp(70px, 8vw, 130px);
+  height: auto;
+  animation: hop 0.9s ease-in-out infinite;
+}
+@keyframes hop {
+  50% {
+    transform: translateY(-8%);
+  }
+}
+.winner h3 {
+  color: var(--team);
+  font-family: var(--font-display);
+  font-size: clamp(1.6rem, 3.4vw, 3rem);
+  font-weight: 700;
+}
+.stamp {
+  display: inline-block;
+  padding: 0.05rem 0.7rem;
+  border: 3px solid var(--color-crimson);
+  border-radius: 0.4rem;
+  color: var(--color-crimson);
+  font-family: var(--font-display);
+  font-size: clamp(1.1rem, 2vw, 1.8rem);
+  font-weight: 700;
+  transform: rotate(-5deg);
+}
+.report {
+  padding: 0.8rem 1rem;
+  font-size: clamp(1rem, 1.15vw, 1.25rem);
+}
+/* Headings that receive focus only so screen readers announce them. */
+.winner h3:focus,
+.pickTitle:focus {
+  outline: none;
+  box-shadow: none;
+}
+.report h4 {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.4rem;
+  color: var(--team);
+  font-family: var(--font-display);
+  font-size: clamp(1.1rem, 1.8vw, 1.6rem);
+  font-weight: 700;
+}
+.reviewTitle {
+  margin-top: 0.6rem;
+  font-weight: 700;
+}
+.reviewList {
+  display: grid;
+  gap: 0.3rem;
+  margin: 0.3rem 0 0 1.1rem;
+  list-style: disc;
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+}
+.winner .actions {
+  justify-content: flex-start;
+  margin-top: 0.5rem;
+}
+.actions button:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+/* ---------- Creature picker: on the same sunny field ---------- */
+.picker {
+  display: grid;
+  gap: 0.7rem;
+  padding: 1rem clamp(0.6rem, 1.5vw, 1.2rem) 1.2rem;
+  border-radius: 1rem;
+  background: linear-gradient(
+    var(--sky-top),
+    var(--sky-low) 55%,
+    var(--grass) 55%,
+    var(--grass-deep)
+  );
+}
+.pickTitle {
+  color: var(--color-navy-deep);
+  font-family: var(--font-display);
+  font-size: clamp(1.4rem, 2.4vw, 2rem);
+  font-weight: 700;
+  text-align: center;
+}
+.pickIntro {
+  color: var(--color-graphite);
+  text-align: center;
+}
+.pickTeam {
+  padding: 0.5rem 0.8rem 0.8rem;
+}
+.pickTeam legend {
+  padding: 0.15rem 0.9rem;
+  border-radius: 999px;
+  background: var(--team);
+  color: white;
+  font-size: clamp(1rem, 1.5vw, 1.3rem);
+  font-weight: 700;
+}
+.cards {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+.card {
+  position: relative;
+  display: grid;
+  align-content: start;
+  justify-items: center;
+  gap: 0.15rem;
+  padding: 0.35rem 0.25rem 0.5rem;
+  border: 3px solid var(--type);
+  border-radius: 0.9rem;
+  background: white;
+  background: color-mix(in srgb, var(--type) 9%, white);
+  box-shadow: 0 4px 0 color-mix(in srgb, var(--type) 45%, white);
+  cursor: pointer;
+  transition:
+    transform 150ms ease,
+    box-shadow 150ms ease;
+}
+.card:hover:not([data-taken]) {
+  transform: translateY(-3px);
+  box-shadow: 0 7px 0 color-mix(in srgb, var(--type) 45%, white);
+}
+.card[data-selected] {
+  background: white;
+  transform: translateY(-3px);
+  box-shadow:
+    0 0 0 3px white,
+    0 0 0 7px var(--team),
+    0 8px 18px rgb(0 0 0 / 0.2);
+}
+.card[data-selected] .cardArt {
+  animation: hop 0.9s ease-in-out infinite;
+}
+.card[data-taken] {
+  cursor: not-allowed;
+  box-shadow: none;
+}
+.card[data-taken] .cardArt {
+  opacity: 0.3;
+  filter: grayscale(0.7);
+}
+.card:has(input:focus-visible) {
+  outline: 3px solid var(--color-navy);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 7px var(--color-highlight);
+}
+.cardArt {
+  display: block;
+  width: 100%;
+}
+.cardArt svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.cardName {
+  color: var(--color-graphite);
+  font-size: clamp(0.8rem, 1.1vw, 1.05rem);
+  font-weight: 800;
+}
+.badge {
+  padding: 0.05rem 0.55rem;
+  border-radius: 999px;
+  background: var(--type);
+  color: white;
+  font-size: clamp(0.68rem, 0.85vw, 0.8rem);
+  font-weight: 700;
+}
+.takenNote {
+  position: absolute;
+  top: 30%;
+  left: 50%;
+  width: 92%;
+  padding: 0.1rem 0.2rem;
+  border: 1px solid var(--color-grid-strong);
+  border-radius: 0.25rem;
+  background: var(--color-paper);
+  font-size: 0.72rem;
+  font-weight: 700;
+  line-height: 1.2;
+  text-align: center;
+  transform: translateX(-50%);
+}
+.pickFoot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  margin-top: 0.6rem;
+}
+.pickFoot p {
+  flex: 1;
+  min-height: 2.6em;
+  font-size: 0.95rem;
+}
+/* The "both teams need a creature" hint sits on the grass. */
+.picker .actions p {
+  padding: 0.2rem 0.8rem;
+  border-radius: 999px;
+  background: white;
+  color: var(--color-graphite);
+}
+
+label.check[class] {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  align-self: end;
+  min-height: 44px;
+}
+label.check[class] input {
+  width: 1.3rem;
+  min-height: 1.3rem;
+  margin: 0;
+}
+
+.soundToggle {
+  gap: 0.4rem;
+}
+.soundToggle[aria-pressed="true"] {
+  background: var(--color-navy);
+  color: white;
+}
+.soundToggle[aria-pressed="true"]:hover {
+  background: var(--color-navy-deep);
+}
+
+/*
+ * During a match on a tablet, laptop or projector, the stage is one screen
+ * tall. The question and answer areas have fixed heights, so they are never
+ * squeezed; the field takes whatever height is left. Long questions shrink
+ * (see useFitText). If a screen is too short even for that, the stage
+ * scrolls instead of cutting anything off. Phones keep the normal page.
+ */
+@media (min-width: 701px) {
+  .stage[data-fit] {
+    --q: clamp(64px, 17vh, 190px);
+    --choice: clamp(46px, 7.4vh, 92px);
+    --next: 44px;
+    display: flex;
+    flex-direction: column;
+    box-sizing: border-box;
+    height: 100vh;
+    height: 100dvh;
+    margin-top: 0;
+    padding-bottom: 0.6rem;
+    overflow-y: auto;
+  }
+  .stage[data-fit] > :not(.game) {
+    flex: none;
+  }
+  .stage[data-fit] .game {
+    flex: 1 1 0;
+    grid-template-rows: minmax(64px, 1fr) auto auto auto;
+  }
+  .stage[data-fit] .game[data-over] {
+    min-height: 0;
+    grid-template-rows: minmax(64px, 38fr) auto minmax(0, 62fr) auto;
+  }
+  .stage[data-fit] .arena {
+    height: auto;
+    min-height: 0;
+  }
+  .stage[data-fit] .panel > p.question {
+    flex: none;
+    height: var(--q);
+    overflow: hidden;
+  }
+  .stage[data-fit] .choice {
+    min-height: 0;
+    height: var(--choice);
+    font-size: min(clamp(1.25rem, 2.4vw, 2.3rem), calc(var(--choice) * 0.46));
+  }
+  /* The same height as the question and the four answers it replaces. */
+  .stage[data-fit] .feedback {
+    flex: none;
+    height: calc(var(--q) + 2 * var(--choice) + 0.6rem - var(--next));
+    overflow: hidden;
+  }
+  .stage[data-fit] .nextRow {
+    height: var(--next);
+  }
+  .stage[data-fit] .results {
+    min-height: 0;
+    overflow: auto;
+  }
+}
+/* Portrait tablets: the cards are narrow but tall, so the question can be bigger. */
+@media (min-width: 701px) and (orientation: portrait) {
+  .stage[data-fit] .panel > p.question {
+    font-size: clamp(1.15rem, 3.3vw, 2.05rem);
+  }
+}
+/* Short screens, such as a laptop with display scaling: less chrome. */
+@media (min-width: 701px) and (max-height: 640px) {
+  .stage[data-fit] {
+    --q: clamp(56px, 16vh, 190px);
+    --choice: 44px;
+  }
+  .stage[data-fit] .game {
+    gap: 0.4rem;
+  }
+  .stage[data-fit] .status span,
+  .stage[data-fit] .keys {
+    display: none;
+  }
+  .stage[data-fit] .panel {
+    gap: 0.45rem;
+    padding: 0.5rem 0.7rem;
+  }
+  .stage[data-fit] .avatar {
+    width: 2rem;
+  }
+}
+
+@media (max-width: 700px) {
+  .panels,
+  .reports,
+  .pickTeams {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .slide,
+  .card,
+  .choice {
+    transition: none;
+  }
+  .heaveA,
+  .heaveB,
+  .stumbleA,
+  .stumbleB,
+  .bob,
+  .jump,
+  .drift,
+  .stampRight,
+  .pop,
+  .panel[data-flash],
+  .choice[data-state="right"],
+  .card[data-selected] .cardArt,
+  .winnerArt {
+    animation: none;
+  }
+  .burst,
+  .rain,
+  .rise,
+  .dust {
+    display: none;
+  }
+}
+
+/* Library card picture: still, and shaped like the other cards. */
+.preview[class] {
+  height: auto;
+  aspect-ratio: 16 / 9;
+  margin: 0;
+  border: 0;
+  border-bottom: 1px solid var(--color-grid);
+  border-radius: 0;
+}
+.preview .bob,
+.preview .jump,
+.preview .slide,
+.preview .drift {
+  animation: none;
+  transition: none;
+}

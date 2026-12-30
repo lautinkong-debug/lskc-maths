@@ -6,13 +6,13 @@ import type { CaptionId as CircleFoldingCaption } from "@/apps/circle-properties
 export const classroomGamePlayerCopy = {
   games: {
     ink: { name: "INK-Shoot: Knowledge Assault", description: "Upgrade your equipment, collect the stamp and escort it across the harbour in a 4v4 battle." },
-    tug: { name: "Tug of War", description: "Two teams share a screen. Correct answers pull the rope towards your side." },
+    tug: { name: "Tug of War", description: "Each team picks a creature. Answer HCF and LCM questions. Every correct answer pulls the rope towards your side." },
     race: { name: "Knowledge Kart", description: "Choose a driver and track. Answer maths questions during the race to earn speed boosts." },
     archery: { name: "Archery Quiz", description: "Draw the bow and hit the target with the correct answer. A missed shot lets you try again." },
     spacecraft: { name: "Spacecraft Quiz", description: "Fly into the lane with the correct answer and shoot asteroids for bonus points." },
     tank: { name: "Tank Battle Quiz", description: "Drive the tank and fire at the UFO whose colour matches the correct answer." },
   },
-  attribution: "Games by StudyBot",
+  attribution: "Tug of War by LSKC Maths. The other five games by StudyBot.",
   setup: "Set up game", menu: "All six games", play: "Start game",
   openInk: "Play INK-Shoot", teacherInk: "Use custom questions in StudyBot",
   inkNote: "The original opens in a new tab with built-in maths questions in Traditional Chinese.",
@@ -28,6 +28,119 @@ export const classroomGamePlayerCopy = {
   retry: "Reload game", again: "Play again", full: "Full screen", exitFull: "Exit full screen",
   leave: "Leave this game and return to the collection?", fallback: "Open original game",
   fullFailed: "This browser could not enter full screen.", invalid: "Check the question bank and try again.",
+} as const;
+
+/** "4, 6 and 9" */
+function listAnd(values: readonly (number | string)[]) {
+  return values.length < 2
+    ? values.join("")
+    : `${values.slice(0, -1).join(", ")} and ${values[values.length - 1]}`;
+}
+
+/** Our own Tug of War: team creatures and F1 HCF / LCM questions. */
+export const tugOfWarCopy = {
+  listAnd,
+  bank: "Questions",
+  banks: { hcfLcm: "HCF and LCM (F1)", sample: "Mixed maths practice", custom: "My questions" },
+  ask: "Ask for",
+  askOptions: { both: "HCF and LCM", hcf: "HCF only", lcm: "LCM only" },
+  numbers: "Numbers in each question",
+  numberOptions: { both: "Two numbers, then three", two: "Two numbers", three: "Three numbers" },
+  wordProblems: "Include word problems",
+  ramp: (perLevel: number) =>
+    `Questions start easy and get harder every ${perLevel} questions, up to Level 5. Both teams climb at the same pace.`,
+  bankOrder: "Questions come in your order, so put the easy ones first. The two teams take turns down the list.",
+  customNote: "Your questions are saved in this browser only.",
+  next: "Choose characters",
+  keys: (left: string, right: string) =>
+    `Keyboard: ${left} uses A, S, D, F. ${right} uses H, J, K, L.`,
+  pickTitle: "Choose your creatures",
+  pickIntro: "Each team chooses one creature. The two teams cannot choose the same one.",
+  chooseFor: (team: string) => `${team}: choose a creature`,
+  chose: (team: string, name: string) => `${team} chose ${name}.`,
+  taken: (team: string) => `Taken by ${team}`,
+  random: "Pick for us",
+  start: "Start the tug!",
+  needBoth: "Both teams need a creature first.",
+  settings: "Change settings",
+  arena: (left: string, right: string) => `Tug of war between ${left} and ${right}`,
+  even: "Even",
+  levelChip: (level: number) => `Level ${level}`,
+  leads: (team: string, steps: number) => `${team} leads by ${steps}`,
+  toWin: (steps: number) => `Pull the red ribbon ${steps} steps to your side to win.`,
+  teamQuestion: (team: string) => `${team} question`,
+  score: (n: number) => `${n} correct`,
+  correct: "Correct! Pull!",
+  streak: (n: number) => `${n} in a row!`,
+  plusOne: "+1",
+  sound: "Sound",
+  wrong: (answer: string) => `Not quite. The answer is ${answer}.`,
+  chosen: (choice: string) => `You chose ${choice}.`,
+  nextQuestion: "Next question",
+  key: (key: string) => `Key ${key}`,
+  end: "End game",
+  reason: {
+    hcf: "Equal groups, nothing left over, the greatest → use the HCF.",
+    lcm: "Together again, the first time → use the LCM.",
+  },
+  factorsHow: "List the factors. The common factors are shaded. Take the highest one.",
+  factorsOf: (n: number) => `Factors of ${n}`,
+  multiplesHow: (step: number, others: readonly number[]) =>
+    `Count in ${step}s. Stop at the first number that ${listAnd(others)} ${others.length > 1 ? "all go" : "goes"} into exactly.`,
+  countIn: (step: number) => `Count in ${step}s`,
+  goesInto: (value: number, ok: boolean) => `${value}: ${ok ? "yes" : "no"}`,
+  result: (kind: "hcf" | "lcm", numbers: readonly number[], answer: number) =>
+    `${kind === "hcf" ? "HCF" : "LCM"} of ${listAnd(numbers)} = ${answer}`,
+  explainHcf: (numbers: readonly number[], lists: readonly (readonly number[])[], answer: number) =>
+    `${numbers.map((n, i) => `Factors of ${n}: ${lists[i].join(", ")}.`).join(" ")} The highest common factor is ${answer}.`,
+  explainLcm: (step: number, values: readonly number[], others: readonly number[], answer: number) =>
+    `Count in ${step}s: ${values.join(", ")}. ${answer} is the first number that ${listAnd(others)} ${others.length > 1 ? "all go" : "goes"} into. The LCM is ${answer}.`,
+  wins: (team: string) => `${team} wins!`,
+  stamp: "Winner",
+  correctOf: (right: number, total: number) => `${right} correct out of ${total}`,
+  byKind: (kind: "hcf" | "lcm", right: number, total: number) =>
+    `${kind === "hcf" ? "HCF" : "LCM"}: ${right} of ${total}`,
+  review: "Questions to review",
+  answerWas: (answer: string) => `Answer: ${answer}`,
+  noMistakes: "No mistakes. Excellent!",
+  again: "Play again",
+  changeCreatures: "Change creatures",
+  questions: {
+    plain: {
+      hcf: (n: readonly number[]) => `Find the HCF of ${listAnd(n)}.`,
+      lcm: (n: readonly number[]) => `Find the LCM of ${listAnd(n)}.`,
+    },
+    word: {
+      hcf: [
+        (n: readonly number[]) =>
+          `Mr Lee has ${listAnd(n.map((v, i) => `${v} ${["pencils", "rubbers", "rulers"][i]}`))}. He packs them into identical gift bags with nothing left over. What is the greatest number of bags?`,
+        (n: readonly number[]) =>
+          `${n.length === 2 ? "Two" : "Three"} ropes are ${listAnd(n)} m long. They are cut into pieces of the same length with nothing left over. What is the longest each piece can be, in m?`,
+        (n: readonly number[]) =>
+          `A club has ${listAnd(n.map((v, i) => `${v} ${["S1", "S2", "S3"][i]} students`))}. They form teams. Every team has the same number of students from each form. What is the greatest number of teams?`,
+      ],
+      lcm: [
+        (n: readonly number[]) =>
+          `${n.map((v, i) => `Bus ${"ABC"[i]} leaves every ${v} minutes.`).join(" ")} They all leave at 8:00 a.m. After how many minutes do they next leave together?`,
+        (n: readonly number[]) =>
+          `${n.map((v, i) => `Light ${"ABC"[i]} flashes every ${v} seconds.`).join(" ")} They flash together now. After how many seconds do they next flash together?`,
+        (n: readonly number[]) =>
+          `A bag of sweets can be shared equally among ${listAnd(n).replace(/ and (\d+)$/, " or $1")} children with none left over. What is the smallest possible number of sweets?`,
+      ],
+    },
+  },
+  creatures: {
+    primo: { name: "Primo", type: "Fire", line: "Hot on prime numbers." },
+    ripple: { name: "Ripple", type: "Water", line: "Splits things into equal waves." },
+    sprout: { name: "Sprout", type: "Leaf", line: "Grows the best factor trees." },
+    zappi: { name: "Zappi", type: "Spark", line: "Counts in multiples at top speed." },
+    flurry: { name: "Flurry", type: "Ice", line: "Keeps a cool head in a close game." },
+    pebble: { name: "Pebble", type: "Rock", line: "Solid as a rock. Never slips." },
+    gusto: { name: "Gusto", type: "Wind", line: "Pulls like a storm." },
+    nova: { name: "Nova", type: "Star", line: "Shines on the hardest questions." },
+    mochi: { name: "Mochi", type: "Cloud", line: "Small, soft and very strong." },
+    draco: { name: "Draco", type: "Dragon", line: "Never lets go of the rope." },
+  },
 } as const;
 
 export const copy = {

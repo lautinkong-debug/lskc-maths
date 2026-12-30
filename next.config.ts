@@ -1,3 +1,4 @@
+import { networkInterfaces } from "node:os";
 import type { NextConfig } from "next";
 
 // App Hosting supplies the linked web app's public config during its build.
@@ -31,6 +32,17 @@ const nextConfig: NextConfig = {
   // Keep the local classroom preview free of the floating developer menu.
   // Next.js still reports compile and runtime errors.
   devIndicators: false,
+  // `npm run dev` only: let an iPad or another computer on the same Wi-Fi
+  // open the preview through this computer's network address. Read when the
+  // server starts, so a new Wi-Fi needs a restart. No effect on the live site.
+  allowedDevOrigins: lanAddresses(),
 };
+
+function lanAddresses(): string[] {
+  return Object.values(networkInterfaces())
+    .flat()
+    .filter((net) => net && net.family === "IPv4" && !net.internal)
+    .map((net) => net!.address);
+}
 
 export default nextConfig;

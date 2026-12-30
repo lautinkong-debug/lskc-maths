@@ -46,7 +46,7 @@ export const appRegistry: readonly AppEntry[] = [
     slug: "classroom-games",
     title: classroomGamesCopy.title,
     topic: classroomGamesCopy.topic,
-    topicCodes: ["1A03", "1A04", "1A07", "1A09", "2A04"],
+    topicCodes: ["1A01", "1A03", "1A04", "1A07", "1A09", "2A04"],
     levels: ["F1", "F2", "F3", "F4", "F5", "F6"],
     strand: "number-algebra",
     summary: classroomGamesCopy.summary,

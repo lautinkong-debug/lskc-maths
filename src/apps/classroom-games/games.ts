@@ -1,8 +1,8 @@
 import type { GameQuestion } from "./questions";
 
+/** Games served by StudyBot's player. Tug of War is our own: see ./tug. */
 export const games = {
   ink: { path: "classroom-games/inkwave/v3.0.0-prod-eff222e6", count: 9 },
-  tug: { path: "classroom-games/tug-of-war/v1.0.0", count: 80 },
   race: {
     path: "classroom-games/knowledge-kart/v1.2.9-prod-0ac4aa85",
     count: 40,
@@ -12,13 +12,21 @@ export const games = {
   tank: { path: "games/tank/v1.1.5", count: 80 },
 } as const;
 
-export type GameId = keyof typeof games;
-export type EmbeddedGame = Exclude<GameId, "ink">;
-export const gameIds = Object.keys(games) as GameId[];
+type StudyBotGame = keyof typeof games;
+export type GameId = StudyBotGame | "tug";
+export type EmbeddedGame = Exclude<StudyBotGame, "ink">;
+export const gameIds: GameId[] = [
+  "ink",
+  "tug",
+  "race",
+  "archery",
+  "spacecraft",
+  "tank",
+];
 export const gameOrigin = "https://cdn.studybot.cc";
 export const teacherUrl = "https://studybot.relearn.chat/tools/classroom-games";
 
-export function gameUrl(id: GameId, parentOrigin?: string) {
+export function gameUrl(id: StudyBotGame, parentOrigin?: string) {
   const url = new URL(games[id].path + "/index.html", gameOrigin);
   url.searchParams.set("lang", "en");
   if (id === "ink") url.searchParams.set("mode", "assault");
@@ -31,8 +39,6 @@ export type GameSetup = {
   questions: GameQuestion[];
   language: "en";
   answerTimeSeconds?: number | null;
-  teams?: { name: string; color: string }[];
-  winCondition?: { type: "rope_threshold"; value: number };
 };
 
 // Spacecraft draws some text on a canvas and interpolates the same strings

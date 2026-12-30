@@ -11,9 +11,14 @@ import {
   teacherUrl,
   spacecraftText,
   type EmbeddedGame,
+  type GameId,
   type GameSetup,
 } from "./games";
 import { makeMathsBank, parseBank, forThreeLanes } from "./questions";
+import CustomBank from "./CustomBank";
+import { useFullscreen } from "./useFullscreen";
+import TugOfWar from "./tug/TugOfWar";
+import TugPreview from "./tug/TugPreview";
 import styles from "./games.module.css";
 
 type Session = { id: EmbeddedGame; payload: GameSetup };
@@ -21,9 +26,6 @@ const defaultDraft = {
   custom: false,
   raw: "",
   seconds: "",
-  left: "",
-  right: "",
-  lead: "3",
 };
 type Draft = typeof defaultDraft;
 
@@ -38,9 +40,6 @@ function readDraft(id: EmbeddedGame): Draft {
       custom: saved?.custom === true,
       raw: text("raw"),
       seconds: text("seconds"),
-      left: text("left"),
-      right: text("right"),
-      lead: text("lead") || "3",
     };
   } catch {
     return { ...defaultDraft };
@@ -74,7 +73,6 @@ function Setup({
       const bank = draft.custom
         ? parseBank(draft.raw, minOptions)
         : makeMathsBank(games[id].count);
-      if (id === "tug" && bank.length < 2) throw new Error(words.minTug);
       const payload: GameSetup = {
         type: "INIT_QUESTIONS",
         language: "en",
@@ -88,16 +86,6 @@ function Setup({
           ? Number(draft.seconds)
           : null;
       if (id === "race") payload.answerTimeSeconds = 14;
-      if (id === "tug") {
-        payload.teams = [
-          { name: draft.left.trim() || words.leftDefault, color: "#e84b46" },
-          { name: draft.right.trim() || words.rightDefault, color: "#2766d5" },
-        ];
-        payload.winCondition = {
-          type: "rope_threshold",
-          value: Number(draft.lead),
-        };
-      }
       try {
         localStorage.setItem(
           "lskc.classroom-games." + id,
@@ -134,43 +122,13 @@ function Setup({
           </select>
         </label>
         {draft.custom && (
-          <div>
-            <label htmlFor="cg-bank">{words.questions}</label>
-            <p id="cg-format" className={styles.hint}>
-              {words.format} {id === "spacecraft" && words.formatThree}
-            </p>
-            <textarea
-              id="cg-bank"
-              rows={5}
-              value={draft.raw}
-              aria-describedby="cg-format"
-              placeholder={words.example}
-              onChange={(e) => update({ raw: e.target.value })}
-            />
-            <label>
-              {words.file}
-              <input
-                type="file"
-                accept=".txt,.json,text/plain,application/json"
-                onChange={async (event) => {
-                  const file = event.target.files?.[0];
-                  event.target.value = "";
-                  if (!file) return;
-                  try {
-                    const raw = await file.text();
-                    parseBank(raw, minOptions);
-                    update({ raw });
-                  } catch (cause) {
-                    setError(
-                      cause instanceof Error
-                        ? cause.message
-                        : words.importFailed,
-                    );
-                  }
-                }}
-              />
-            </label>
-          </div>
+          <CustomBank
+            raw={draft.raw}
+            minOptions={minOptions}
+            threeLanes={id === "spacecraft"}
+            onRaw={(raw) => update({ raw })}
+            onError={setError}
+          />
         )}
         {timed && (
           <label>
@@ -183,39 +141,6 @@ function Setup({
               onChange={(e) => update({ seconds: e.target.value })}
             />
           </label>
-        )}
-        {id === "tug" && (
-          <div className={styles.teamFields}>
-            <label>
-              {words.teamOne}
-              <input
-                maxLength={24}
-                placeholder={words.leftDefault}
-                value={draft.left}
-                onChange={(e) => update({ left: e.target.value })}
-              />
-            </label>
-            <label>
-              {words.teamTwo}
-              <input
-                maxLength={24}
-                placeholder={words.rightDefault}
-                value={draft.right}
-                onChange={(e) => update({ right: e.target.value })}
-              />
-            </label>
-            <label>
-              {words.lead}
-              <input
-                type="number"
-                min={2}
-                max={9}
-                required
-                value={draft.lead}
-                onChange={(e) => update({ lead: e.target.value })}
-              />
-            </label>
-          </div>
         )}
         {draft.custom && <p className={styles.hint}>{words.localNote}</p>}
         {error && (
@@ -231,13 +156,16 @@ function Setup({
 
 function Player({ session, onBack }: { session: Session; onBack: () => void }) {
   const frame = useRef<HTMLIFrameElement>(null);
-  const stage = useRef<HTMLElement>(null);
+  const {
+    ref: stage,
+    full,
+    error: fullError,
+    toggle,
+  } = useFullscreen<HTMLElement>();
   const [phase, setPhase] = useState<"loading" | "slow" | "ready" | "ended">(
     "loading",
   );
   const [attempt, setAttempt] = useState(0);
-  const [full, setFull] = useState(false);
-  const [fullError, setFullError] = useState("");
   useEffect(() => {
     const child = frame.current;
     if (!child) return;
@@ -269,11 +197,6 @@ function Player({ session, onBack }: { session: Session; onBack: () => void }) {
       window.clearTimeout(timeout);
     };
   }, [session, attempt]);
-  useEffect(() => {
-    const sync = () => setFull(document.fullscreenElement === stage.current);
-    document.addEventListener("fullscreenchange", sync);
-    return () => document.removeEventListener("fullscreenchange", sync);
-  }, []);
   function reload() {
     setPhase("loading");
     setAttempt((n) => n + 1);
@@ -300,14 +223,8 @@ function Player({ session, onBack }: { session: Session; onBack: () => void }) {
           type="button"
           className={styles.action}
           onClick={async () => {
-            try {
-              if (document.fullscreenElement) await document.exitFullscreen();
-              else await stage.current?.requestFullscreen();
-              setFullError("");
-              frame.current?.focus();
-            } catch {
-              setFullError(words.fullFailed);
-            }
+            await toggle();
+            frame.current?.focus();
           }}
         >
           {full ? words.exitFull : words.full}
@@ -344,7 +261,7 @@ function Player({ session, onBack }: { session: Session; onBack: () => void }) {
 }
 
 export default function ClassroomGames() {
-  const [choice, setChoice] = useState<EmbeddedGame | null>(null);
+  const [choice, setChoice] = useState<Exclude<GameId, "ink"> | null>(null);
   const [session, setSession] = useState<Session | null>(null);
   function back() {
     const previous = choice;
@@ -355,6 +272,7 @@ export default function ClassroomGames() {
     );
   }
   if (session) return <Player session={session} onBack={back} />;
+  if (choice === "tug") return <TugOfWar onBack={back} />;
   if (choice)
     return (
       <Setup key={choice} id={choice} onBack={back} onStart={setSession} />
@@ -364,14 +282,18 @@ export default function ClassroomGames() {
       <div className={styles.grid}>
         {gameIds.map((id) => (
           <article key={id} className={styles.card}>
-            <Image
-              src={`/classroom-games/${id}.jpg`}
-              width={640}
-              height={360}
-              unoptimized
-              alt=""
-              className={styles.preview}
-            />
+            {id === "tug" ? (
+              <TugPreview className={styles.preview} />
+            ) : (
+              <Image
+                src={`/classroom-games/${id}.jpg`}
+                width={640}
+                height={360}
+                unoptimized
+                alt=""
+                className={styles.preview}
+              />
+            )}
             <div className={styles.body}>
               <h2>{words.games[id].name}</h2>
               <p>{words.games[id].description}</p>

@@ -218,7 +218,7 @@ Two examples: Maths Rally (`6770a57`) and Errors in Measurement (`c3a6be1`).
 
 | Slug                     | Form  | Chapter codes          | Notes                                                                                                                                          |
 | ------------------------ | ----- | ---------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
-| `classroom-games`        | F1–F6 | 1A03 1A04 1A07 1A09 2A04 | Classroom game collection. Tug of War (H.C.F./L.C.M.) is in progress and not yet on GitHub (section 11).                                       |
+| `classroom-games` | F1–F6 | 1A01 1A03 1A04 1A07 1A09 2A04 | Classroom game collection. Includes our own Tug of War for H.C.F./L.C.M. (`tug/`, published 30 Dec 2026). |
 | `circle-properties`      | F5    | Ch16                   | Circle Lab, the biggest app (section 8).                                                                                                        |
 | `linear-equations`       | F1    | 1A04                   | `docs/linear-equations.md`, `docs/linear-equations-pilot.md`                                                                                   |
 | `equation-village`       | F1    | 1A04                   | `docs/equation-village-plan.md`, `docs/equation-village-verification.md`                                                                       |
@@ -320,9 +320,10 @@ These are good next jobs for polishing the site. Ask the owner before starting a
   labels that changed or went: "Settings", "Got it", and "Tools: measurements, snapping and
   sliders".
 - **Errors in Measurement** has no dark mode. The frame shows the owner's file as it is.
-- **Tug of War** (Classroom games, H.C.F./L.C.M.) is in progress. It is uncommitted, in
-  `out\circle-release-main` on branch `claude/lcm-hcf-tug-of-war`, and not on GitHub. Ask the
-  owner who is finishing it before you touch `src/apps/classroom-games/`.
+- **Tug of War** (Classroom games, H.C.F./L.C.M.) was published on 30 Dec 2026. The
+  uncommitted copy left in `out\circle-release-main` is now out of date: do not commit it.
+  Its known trade-off: on a 600 px tall screen the wrong-answer working shrinks to about
+  13 px (see the 08/12/2026 entries in `PLAN.md`).
 - **Launch tasks** in the Phase 8 list of `PLAN.md` are still open:
   - Storage CORS
   - the seven `expireAt` TTL policies
